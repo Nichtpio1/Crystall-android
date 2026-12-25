@@ -1,0 +1,46 @@
+name: Build Crystall
+on:
+  push: { branches: [main, 'test-**'], paths-ignore: ['**.md', 'LICENSE'] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'build-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Java 8 for the game
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+      - uses: gradle/actions/setup-gradle@v4
+        with: { validate-wrappers: false, gradle-version: '9.6.1' }
+      - name: Signing key
+        env: { KEY: '${{ secrets.CRYSTALL_KEYSTORE }}' }
+        run: |
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$RUNNER_TEMP/crystall.jks"; echo "CRYSTALL_KEYSTORE=$RUNNER_TEMP/crystall.jks" >> "$GITHUB_ENV"
+          else echo "::warning::No signing key, the public test key signs"; fi
+      - name: Build
+        env:
+          CRYSTALL_KEYSTORE_PASSWORD: ${{ secrets.CRYSTALL_KEYSTORE_PASSWORD }}
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+        run: |
+          set -o pipefail
+          bash scripts/languagelist_updater.sh
+          gradle :app_pojavlauncher:assembleRelease 2>&1 | tee build.log || {
+            grep -E "error:|\.java:[0-9]+:|FAILURE|went wrong|^> |e: |undefined reference|fatal error|AAPT" -A2 build.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
+          mkdir -p out; V=$(cat crystall.version)
+          for abi in arm64-v8a armeabi-v7a x86_64; do cp app_pojavlauncher/build/outputs/apk/release/*-$abi-release.apk out/Crystall-$V-$abi.apk; done
+          echo "::notice::$(ls -l out | awk 'NR>1{print $9, int($5/1048576) " MB"}' | tr '\n' ';')"
+      - uses: actions/upload-artifact@v4
+        with: { name: Crystall, path: out/*.apk, compression-level: 0 }

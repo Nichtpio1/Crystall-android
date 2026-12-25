@@ -4,54 +4,12 @@ plugins {
 
 static def getDate() { return new Date().format('yyyyMMdd') }
 
-def getVersionName = {
-    // Get the last version tag, as well as the short head of the last commit
-    String TAG = ""
-    String semVer = "1.1.7"
-    // Used by the fallback for github actions
-    String TAG_PART_COMMIT = ""
-    String TAG_STRING
-
-    try {
-        TAG = providers.exec {
-            commandLine 'git', 'describe', '--tags'
-            ignoreExitValue = true
-        }.getStandardOutput().asText.get()
-    } catch (Exception e) {
-        e.printStackTrace()
-    }
-
-    // Fallback for action builds
-    if (TAG.toString().trim().isEmpty()) {
-        try {
-            TAG_PART_COMMIT = providers.exec {
-                commandLine 'git', 'describe', '--always', '--tags'
-                ignoreExitValue = true
-            }.getStandardOutput().asText.get()
-        } catch (Exception ignored) {
-        }
-    }
-
-
-    if(!TAG.isBlank()){
-        TAG_STRING = TAG
-    }else {
-        if(TAG_PART_COMMIT.isBlank()){
-             //Fallback no repo
-            return ("LOCAL-" + "${getDate()}")
-        }else {
-            // Used by github actions
-            TAG_STRING =  'amethyst-legacy-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
-        }
-
-    }
-
-    def isRelease = project.gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
-    if(!isRelease){
-        return TAG_STRING.trim().replace("-g", "-") + "-" + "debug-" + semVer
-    }else {
-        return TAG_STRING.trim().replace("-g", "-") + "-" + "release-" + semVer
-    }
+// Crystall: the version stands in crystall.version at the top of the repository ("1.0b1"), one line per release
+def crystallVersion = rootProject.file('crystall.version').text.trim()
+// 1.0b12 -> 10012: every beta counts as newer than the one before
+def crystallCode = { String v ->
+    def m = (v =~ /(\d+)\.(\d+)b(\d+)/)
+    return m.find() ? (m.group(1) as int) * 10000 + (m.group(2) as int) * 1000 + (m.group(3) as int) : 1
 }
 
 def getCFApiKey = {
@@ -79,32 +37,30 @@ android {
 
 
     signingConfigs {
-        customDebug {
-            storeFile file("debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
-        }
-        customRelease {
-            storeFile file("aamc_upload.jks")
-            storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-            keyAlias "android_github_release"
-            keyPassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-        }
-        googlePlayBuild {
-            storeFile file("upload.jks")
-            storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-            keyAlias "upload"
-            keyPassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
+        // The real key only exists as a secret of the repository. Without it (forks, local builds) the public test key
+        // signs, and such a build cannot replace a real one.
+        crystall {
+            def key = System.getenv("CRYSTALL_KEYSTORE")
+            if (key) {
+                storeFile file(key)
+                storePassword System.getenv("CRYSTALL_KEYSTORE_PASSWORD")
+                keyAlias "crystall"
+                keyPassword System.getenv("CRYSTALL_KEYSTORE_PASSWORD")
+            } else {
+                storeFile file("debug.keystore")
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
         }
     }
 
     defaultConfig {
-        applicationId "org.angelauramc.amethyst"
+        applicationId "io.github.nichtpio1.crystall"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 10000000
-        versionName getVersionName()
+        versionCode crystallCode(crystallVersion)
+        versionName crystallVersion
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
@@ -118,43 +74,33 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix '.debug'
-            minifyEnabled false
-            shrinkResources false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Amethyst (Debug)"
-            resValue "string", "app_short_name", "Amethyst (Debug)"
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst.debug'
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'org.angelauramc.amethyst.scoped.controlfolder.debug'
+            signingConfig signingConfigs.crystall
+            resValue "string", "app_name", "Crystall (Debug)"
+            resValue "string", "app_short_name", "Crystall (Debug)"
+            resValue 'string', 'application_package', 'io.github.nichtpio1.crystall.debug'
+            resValue 'string', 'storageProviderAuthorities', 'io.github.nichtpio1.crystall.debug.scoped.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'io.github.nichtpio1.crystall.debug.scoped.controlfolder'
         }
-        proguard {
-            initWith debug
-            minifyEnabled true
-            shrinkResources true
-        }
-        proguardNoDebug {
-            initWith proguard
-            debuggable false
-        }
-
         release {
             // Don't set to true or java.awt will be a.a or something similar.
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.customRelease
-            // defaultConfig already set
-            // multiDexEnabled = true
-            // debuggable = true
-            resValue "string", "app_name", "Amethyst"
-            resValue "string", "app_short_name", "Amethyst"
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder'
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst'
+            signingConfig signingConfigs.crystall
+            resValue "string", "app_name", "Crystall"
+            resValue "string", "app_short_name", "Crystall"
+            resValue 'string', 'application_package', 'io.github.nichtpio1.crystall'
+            resValue 'string', 'storageProviderAuthorities', 'io.github.nichtpio1.crystall.scoped.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'io.github.nichtpio1.crystall.scoped.controlfolder'
         }
-        gplay {
-            initWith release
-            signingConfig signingConfigs.googlePlayBuild
-            matchingFallbacks = [ 'release' ]
+    }
+
+    // One APK for (nearly) every phone and one that runs everywhere, emulators included
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+            universalApk false
         }
     }
 
