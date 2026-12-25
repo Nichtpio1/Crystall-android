@@ -154,6 +154,18 @@ final class Bridge {
                 Tools.runOnUiThread(mFragment::pickBackground);
                 return true;
 
+            // ---------------- the PC ----------------
+            case "pcLink": return PcLink.get(context).page();
+            case "pcOn":
+                PcLink.get(context).setOn(m.optBoolean("on"));
+                return PcLink.get(context).page();
+            case "pcDay":
+                PcLink.get(context).setDay(m.optBoolean("on"));
+                return true;
+            case "pcChange":
+                PcLink.get(context).change(m.getString("id"), m.optBoolean("block"));
+                return true;
+
             // ---------------- profiles ----------------
             case "profileList": return profileList();
             case "profile": return profile(context, m.getString("key"));

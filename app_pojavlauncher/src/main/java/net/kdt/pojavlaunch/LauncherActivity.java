@@ -36,6 +36,7 @@ import com.kdt.mcgui.mcAccountSpinner;
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
 import net.kdt.pojavlaunch.crystall.AppIcon;
 import net.kdt.pojavlaunch.crystall.CrystallFragment;
+import net.kdt.pojavlaunch.crystall.PcLink;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
@@ -177,6 +178,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        PcLink.close(this);
         AppIcon.apply(this);
     }
 
@@ -376,6 +378,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        PcLink.open(this);
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
     }
 

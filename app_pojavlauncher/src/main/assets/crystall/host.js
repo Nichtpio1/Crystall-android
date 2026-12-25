@@ -4,6 +4,7 @@
   "use strict";
   var TEXT = {
     en: { home: "Home", mods: "Mods", profiles: "Profiles", settings: "Settings", cancel: "Cancel", ok: "OK", close: "Close", accounts: "Accounts",
+      pc: "My PC", pcNote: "See worlds, screenshots and mods in Crystall for Windows or Mac and copy them. Both have to be in the same Wi-Fi, and Crystall has to be open here.", pcOn: "Let my PC find this device", pcDay: "Pairings end after a day", pcAt: "Not found? Type this in on the PC", pcSeen: "Last here: {d}", pcGone: "Remove", pcBlock: "Block", pcFree: "Unblock", pcBlocked: "Blocked", pcAsk: "What should happen with “{n}”?", pcNone: "No PC is paired yet. Choose this device on the PC and type its six digits here.", pcGet: "Get Crystall for Windows",
       addAccount: "Sign in with Microsoft", accountNote: "Crystall needs a Minecraft: Java Edition account that you own.", remove: "Remove", removeAccount: "Remove {n} from Crystall?",
       microsoft: "Microsoft account", demo: "Demo account", expired: "Sign in again", background: "Background", bgPick: "Photo, GIF or video…", bgNone: "Default", aurora: "Aurora", nebula: "Nebula", silk: "Silk",
       overworld: "Overworld", winter: "Winter night", shots: "Screenshots", share: "Share", del: "Delete", delShot: "Delete this screenshot?", updateNone: "Crystall is up to date.", updateNew: "Crystall {v} is out",
@@ -11,6 +12,7 @@
       bestTitle: "Best settings", bestUse: "Use these", bestText: "Crystall sets these for this device:\n\nResolution: {r} %\nMemory for Minecraft: {m} MB\nRender distance in “{p}”: {d} chunks\n\nYou can change all of it again later.",
       bestDone: "Settings changed", working: "Working…" },
     de: { home: "Start", mods: "Mods", profiles: "Profile", settings: "Einstellungen", cancel: "Abbrechen", ok: "OK", close: "Schließen", accounts: "Konten",
+      pc: "Mein PC", pcNote: "Welten, Screenshots und Mods in Crystall für Windows oder Mac ansehen und kopieren. Beide müssen im selben WLAN sein, und Crystall muss hier offen sein.", pcOn: "Mein PC darf dieses Gerät finden", pcDay: "Kopplungen enden nach einem Tag", pcAt: "Nicht gefunden? Tippe das am PC ein", pcSeen: "Zuletzt hier: {d}", pcGone: "Entfernen", pcBlock: "Blockieren", pcFree: "Freigeben", pcBlocked: "Blockiert", pcAsk: "Was soll mit „{n}“ passieren?", pcNone: "Noch kein PC gekoppelt. Wähle dieses Gerät am PC aus und tippe seine sechs Ziffern hier ein.", pcGet: "Crystall für Windows holen",
       addAccount: "Mit Microsoft anmelden", accountNote: "Crystall braucht ein Konto, dem Minecraft: Java Edition gehört.", remove: "Entfernen", removeAccount: "{n} aus Crystall entfernen?",
       microsoft: "Microsoft-Konto", demo: "Demo-Konto", expired: "Neu anmelden", background: "Hintergrund", bgPick: "Foto, GIF oder Video…", bgNone: "Standard", aurora: "Polarlicht", nebula: "Nebel", silk: "Seide",
       overworld: "Oberwelt", winter: "Winternacht", shots: "Screenshots", share: "Teilen", del: "Löschen", delShot: "Diesen Screenshot löschen?", updateNone: "Crystall ist aktuell.", updateNew: "Crystall {v} ist da",
@@ -107,6 +109,7 @@
     screenshots: function () { shots(); },
     screenshot: function (m) { shot(m.key || m.name); },
     worldViewer: function () { over("worldview.html"); },
+    pc: function () { pc(); },
     close: function () { closeOver(); }
   };
   Host.send = function (message, from) {
@@ -288,6 +291,47 @@
         if (list.length) box.appendChild(card);
         else box.appendChild(el("p", "", t("accountNote")));
         buttons(box, [[t("close"), function () { done(); }], [t("addAccount"), function () { done(); native("signIn"); }, "main"]]);
+      });
+    });
+  }
+  // Crystall for Windows and Mac: whether it may find this device, and who is paired
+  function pc() {
+    return native("pcLink").then(function (now) {
+      return sheet(t("pc"), function (box, done) {
+        box.appendChild(el("p", "", t("pcNote")));
+        var card = el("div", "card");
+        function toggle(name, on, change) {
+          var row = el("label", "row"), text = el("span", "t"), i = el("input", "switch");
+          text.appendChild(el("b", "", name));
+          i.type = "checkbox"; i.checked = on; i.onchange = function () { change(i.checked); };
+          row.appendChild(text); row.appendChild(i); card.appendChild(row);
+        }
+        toggle(t("pcOn"), now.on, function (on) { native("pcOn", { on: on }).then(function () { done(); pc(); }); });
+        if (now.on && now.address) {
+          var at = el("div", "row"), text = el("span", "t");
+          text.appendChild(el("b", "", now.address)); text.appendChild(el("small", "", t("pcAt")));
+          at.appendChild(text); card.appendChild(at);
+        }
+        if (now.pcs.length) toggle(t("pcDay"), now.day, function (on) { native("pcDay", { on: on }); });
+        box.appendChild(card);
+        if (now.pcs.length) {
+          var all = el("div", "card");
+          now.pcs.forEach(function (p) {
+            var b = el("button", "row"), text = el("span", "t");
+            text.appendChild(el("b", "", p.name));
+            text.appendChild(el("small", "", p.blocked ? t("pcBlocked") : t("pcSeen", { d: new Date(p.seen * 1000).toLocaleString(Host.lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })));
+            b.appendChild(text);
+            b.onclick = function () {
+              done();
+              Host.pick(t("pcAsk", { n: p.name }), p.blocked ? [{ id: "free", name: t("pcFree") }] : [{ id: "gone", name: t("pcGone") }, { id: "block", name: t("pcBlock") }]).then(function (what) {
+                return what && native("pcChange", { id: p.id, block: what === "block" });
+              }).then(pc);
+            };
+            all.appendChild(b);
+          });
+          box.appendChild(all);
+        } else if (now.on) box.appendChild(el("p", "", t("pcNone")));
+        buttons(box, [[t("close"), function () { done(); }], [t("pcGet"), function () { done(); native("openURL", { url: "https://nichtpio1.github.io/crystall-ios/" }); }, now.pcs.length ? "" : "main"]]);
       });
     });
   }

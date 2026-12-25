@@ -22,7 +22,8 @@ Crystall is a Minecraft: Java Edition launcher for Android phones and tablets: t
 | Touch controls, controller, mouse, keyboard, gyro | in, from Amethyst-Android |
 | Crystall's Home, mod browser, profiles and settings | in |
 | World Viewer, looks for the events, live wallpapers, app icons, loading screen | in |
-| Crystall for Windows and Mac, streaming, playing from another device | planned |
+| Crystall for Windows and Mac: worlds, screenshots, mods, starting a version | in |
+| Streaming to and from a PC, playing from another device | planned |
 | Benchmark | planned |
 | Crystall Metal | stays on iPhone and iPad: Android has no Metal. Android uses MobileGlues, Zink and others |
 | Minecraft Legends and Dungeons | not planned yet: they need a whole Windows engine for Android |
