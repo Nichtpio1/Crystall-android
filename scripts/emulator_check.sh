@@ -28,6 +28,8 @@ adb shell input keyevent 4; sleep 2; shot 9-back
 adb shell cmd uimode night yes; sleep 6; shot 10-dark
 adb logcat -d > log.txt
 grep -E "CrystallPage|Crystall *:" log.txt | cut -c1-300 | tail -40 > page.txt
-grep -A25 "FATAL EXCEPTION\|Fatal signal" log.txt | cut -c1-240 | head -40 > crash.txt
+grep -A25 "FATAL EXCEPTION\|Fatal signal\|PojavCrashReport" log.txt | cut -c1-240 | head -40 > crash.txt
 if [ -s crash.txt ]; then exit 1; fi
-adb shell pidof $APP >/dev/null || { echo "The app is not running any more" > crash.txt; exit 1; }
+adb shell pidof $APP >/dev/null || {
+  { echo "The app is not running any more"; adb shell dumpsys activity exit-info $APP | grep -E "reason=|description=|timestamp=" | head -8
+    grep -E "$APP" log.txt | grep -E "died|Killing|kill|ANR|lowmemory|Force finishing" | cut -c1-260 | tail -12; } > crash.txt; exit 1; }
