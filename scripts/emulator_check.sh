@@ -14,6 +14,16 @@ TAB=$((H - 24 - 32))
 tab() { tap $((W * (2 * $1 - 1) / 8)) $TAB "${2:-3}"; }
 adb shell settings put system screen_off_timeout 1800000
 adb install -r -g out/Crystall-*-x86_64.apk || exit 1
+# Crystall Vulkan draws a picture of its own, without the app and the game
+vulkan() {
+  mkdir -p vk/classes vk/lib
+  unzip -q -o -j out/Crystall-*-x86_64.apk 'lib/x86_64/libcrystallvulkan.so' 'lib/x86_64/libc++_shared.so' -d vk/lib || return 1
+  javac -nowarn -source 8 -target 8 -d vk/classes scripts/vulkancheck/net/crystall/metal/CM.java 2>/dev/null || return 1
+  "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/d8" --min-api 26 --output vk vk/classes/net/crystall/metal/CM.class || return 1
+  adb push vk/lib/*.so vk/classes.dex /data/local/tmp/ >/dev/null
+  timeout 60 adb shell "TMPDIR=/data/local/tmp CLASSPATH=/data/local/tmp/classes.dex app_process /system/bin net.crystall.metal.CM /data/local/tmp" 2>&1 | tail -15
+}
+vulkan | tee vulkan.txt
 adb logcat -c
 adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 25; shot 1-start
@@ -28,6 +38,7 @@ adb shell input keyevent 4; sleep 2; shot 9-back
 adb shell cmd uimode night yes; sleep 6; shot 10-dark
 adb logcat -d > log.txt
 grep -E "CrystallPage|Crystall *:" log.txt | cut -c1-300 | tail -40 > page.txt
+cat vulkan.txt >> page.txt
 grep -A25 "FATAL EXCEPTION\|Fatal signal\|PojavCrashReport" log.txt | cut -c1-240 | head -40 > crash.txt
 if [ -s crash.txt ]; then exit 1; fi
 # The pages run in a process of their own, $APP:launcher

@@ -35,6 +35,15 @@ jobs:
         run: |
           if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$RUNNER_TEMP/crystall.jks"; echo "CRYSTALL_KEYSTORE=$RUNNER_TEMP/crystall.jks" >> "$GITHUB_ENV"
           else echo "::warning::No signing key, the public test key signs"; fi
+      # Crystall Vulkan compiles Minecraft's shaders with this
+      - uses: actions/cache@v4
+        with: { path: app_pojavlauncher/src/main/jni/crystallvulkan/shaderc, key: "shaderc-${{ hashFiles('scripts/shaderc.sh') }}" }
+      - name: Shader compiler
+        run: |
+          which ninja >/dev/null || sudo apt-get install -y -q ninja-build >/dev/null
+          NDK="$ANDROID_HOME/ndk/27.3.13750724"
+          [ -d "$NDK" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.3.13750724" >/dev/null
+          bash scripts/shaderc.sh "$NDK"
       - name: Build
         env:
           CRYSTALL_KEYSTORE_PASSWORD: ${{ secrets.CRYSTALL_KEYSTORE_PASSWORD }}

@@ -233,6 +233,11 @@ EXTERNAL_API void pojavSwapBuffers() {
     crystall_frames++;
 }
 
+// Crystall Vulkan (jni/crystallvulkan) shows its frames itself
+EXTERNAL_API void crystallFrameShown() {
+    crystall_frames++;
+}
+
 EXTERNAL_API JNIEXPORT jint JNICALL
 Java_net_kdt_pojavlaunch_crystall_LoadingView_frames(ABI_COMPAT JNIEnv *env, ABI_COMPAT jclass clazz) {
     return crystall_frames;
@@ -250,7 +255,7 @@ EXTERNAL_API void* pojavCreateContext(void* contextSrc) {
     return br_init_context((basic_render_window_t*)contextSrc);
 }
 
-void* maybe_load_vulkan() {
+EXTERNAL_API void* maybe_load_vulkan() {
     // We use the env var because
     // 1. it's easier to do that
     // 2. it won't break if something will try to load vulkan and osmesa simultaneously

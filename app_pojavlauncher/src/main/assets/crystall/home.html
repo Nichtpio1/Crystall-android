@@ -586,6 +586,7 @@
   function rendererName(r) {
     if (!r || r === "auto") return t("auto");
     if (/mobileglues/i.test(r)) return "MobileGlues";
+    if (r === "crystall_vulkan") return "Crystall Vulkan";
     if (/angle/i.test(r)) return "Metal (ANGLE)";
     if (/gl4es/i.test(r)) return "gl4es";
     if (/OSMesa/i.test(r)) return "Zink";

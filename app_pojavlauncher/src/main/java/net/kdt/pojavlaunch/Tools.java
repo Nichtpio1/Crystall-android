@@ -492,6 +492,8 @@ public final class Tools {
 
         String benchmark = net.kdt.pojavlaunch.crystall.Benchmark.prepareLaunch(activity, gamedir);
         if (benchmark != null) javaArgList.add(benchmark);
+        String vulkan = net.kdt.pojavlaunch.crystall.CrystallVulkan.argument();
+        if (vulkan != null) javaArgList.add(vulkan);
         javaArgList.addAll(Arrays.asList(getMinecraftJVMArgs(versionId, gamedir)));
         javaArgList.add("-cp"); javaArgList.add(launchClasspath);
 
@@ -1769,6 +1771,7 @@ public final class Tools {
             String rendererId = defaultRenderers[i];
             if(rendererId.contains("vulkan") && !deviceHasVulkan) continue;
             if(rendererId.contains("vulkan_zink") && !deviceHasOSMesaZinkBinary) continue;
+            if(rendererId.equals("crystall_vulkan") && !net.kdt.pojavlaunch.crystall.CrystallVulkan.available(context)) continue;
             if(rendererId.contains("ltw") && (!deviceHasOpenGLES3 || !appHasLtw)) continue;
             if(rendererId.contains("opengles2") && (!deviceHasOpenGLES3 || !appHasKw)) continue;
             rendererIds.add(rendererId);

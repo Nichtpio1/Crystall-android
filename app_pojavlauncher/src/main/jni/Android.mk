@@ -86,6 +86,26 @@ LOCAL_SRC_FILES := \
     awt_bridge.c
 include $(BUILD_SHARED_LIBRARY)
 
+# Crystall Vulkan. The compiler for shaders (from the NDK, scripts/shaderc.sh) takes minutes to build: without it the app has no Crystall Vulkan
+LOCAL_PATH := $(HERE_PATH)
+CRYSTALL_SHADERC := $(HERE_PATH)/crystallvulkan/shaderc/$(TARGET_ARCH_ABI)/libshaderc.a
+ifneq ($(wildcard $(CRYSTALL_SHADERC)),)
+include $(CLEAR_VARS)
+LOCAL_MODULE := crystallshaderc
+LOCAL_SRC_FILES := crystallvulkan/shaderc/$(TARGET_ARCH_ABI)/libshaderc.a
+include $(PREBUILT_STATIC_LIBRARY)
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := crystallvulkan
+LOCAL_CPPFLAGS := -std=c++17 -O2 -fexceptions -fvisibility=hidden -Wno-nullability-completeness
+LOCAL_C_INCLUDES := $(LOCAL_PATH)/crystallvulkan/shaderc/include
+LOCAL_SRC_FILES := crystallvulkan/engine.cpp crystallvulkan/shaders.cpp crystallvulkan/memory.cpp
+LOCAL_STATIC_LIBRARIES := crystallshaderc
+LOCAL_LDLIBS := -ldl -llog -landroid
+LOCAL_LDFLAGS := -Wl,--exclude-libs,ALL
+include $(BUILD_SHARED_LIBRARY)
+endif
+
 # Helper to get current thread
 # include $(CLEAR_VARS)
 # LOCAL_MODULE := thread64helper

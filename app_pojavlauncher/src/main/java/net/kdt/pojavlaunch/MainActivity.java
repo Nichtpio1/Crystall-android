@@ -466,6 +466,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (Tools.LOCAL_RENDERER == null) Tools.LOCAL_RENDERER = "opengles_mobileglues";
         // Angelica IS the FPE emulator
         if (hasAngelica) Tools.useSFPEW = false;
+        Tools.LOCAL_RENDERER = net.kdt.pojavlaunch.crystall.CrystallVulkan.prepare(this, Tools.LOCAL_RENDERER, Tools.getGameDirPath(minecraftProfile), version);
 
         // TODO: Detection for if a mod is present that can use system GLES as driver, set
         // Tools.LOCAL_RENDERER = "opengles_system_gles";
