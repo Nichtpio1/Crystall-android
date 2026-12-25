@@ -48,7 +48,6 @@ import java.util.concurrent.Executors;
 /** What the pages can ask the app for. Every question is answered once; long work runs next to each other. */
 final class Bridge {
     private static final ExecutorService POOL = Executors.newCachedThreadPool();
-    private static final String RELEASES = "https://api.github.com/repos/Nichtpio1/Crystall-android/releases?per_page=5";
 
     private final CrystallFragment mFragment;
 
@@ -108,7 +107,8 @@ final class Bridge {
                 Tools.runOnUiThread(() -> Tools.shareLog(activity));
                 return true;
             case "openURL": return openUrl(activity, m.getString("url"));
-            case "checkUpdate": return update();
+            case "checkUpdate": return Updater.check();
+            case "getUpdate": return Updater.now(activity);
             case "best": {
                 JSONObject best = Settings.best(context, m.optBoolean("apply"));
                 return best;
@@ -339,21 +339,6 @@ final class Bridge {
     }
 
     // ---------------- more ----------------
-
-    /** {newer, version, notes, url} of the newest build on GitHub */
-    private static JSONObject update() throws IOException, JSONException {
-        JSONArray releases = (JSONArray) Net.json(RELEASES);
-        JSONObject best = null;
-        for (int i = 0; i < releases.length(); i++) {
-            JSONObject r = releases.getJSONObject(i);
-            if (r.optBoolean("draft") || !r.optString("tag_name").matches("v\\d.*")) continue;
-            if (best == null || Loaders.compare(r.getString("tag_name"), best.getString("tag_name")) > 0) best = r;
-        }
-        if (best == null) return new JSONObject().put("newer", false);
-        String version = best.getString("tag_name").substring(1);
-        return new JSONObject().put("newer", Loaders.compare(version, BuildConfig.VERSION_NAME) > 0).put("version", version)
-                .put("notes", best.optString("body").replaceAll("[*#`]", "").trim()).put("url", best.getString("html_url"));
-    }
 
     /** A picture from the World Viewer goes to the photos. */
     private static boolean savePhoto(Context context, byte[] png) throws IOException {

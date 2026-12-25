@@ -88,6 +88,22 @@ public class CrystallFragment extends Fragment {
         });
     }
 
+    /** false: no page is there to run it */
+    static boolean call(String script) {
+        CrystallFragment f = sCurrent.get();
+        if (f == null || f.mWeb == null || !f.mReady) return false;
+        f.run(script);
+        return true;
+    }
+
+    /** Something long goes on, 0 to 100; -1: it is over */
+    static void progress(String task, int at, String text) {
+        Tools.runOnUiThread(() -> {
+            CrystallFragment f = sCurrent.get();
+            if (f != null) f.task(task, at, -1, text);
+        });
+    }
+
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Nullable
     @Override

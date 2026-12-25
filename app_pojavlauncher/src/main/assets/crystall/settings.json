@@ -134,6 +134,19 @@
      "en": "A photo, GIF, video or live wallpaper",
      "de": "Foto, GIF, Video oder Live-Hintergrund"
     }
+   },
+   {
+    "kind": "switch",
+    "key": "crystall_update",
+    "name": {
+     "en": "Update by itself",
+     "de": "Von selbst aktualisieren"
+    },
+    "sub": {
+     "en": "Loads new versions in the Wi-Fi. From Android 12 on it installs them while you don't use the device.",
+     "de": "Lädt neue Versionen im WLAN. Ab Android 12 werden sie installiert, während du das Gerät nicht benutzt."
+    },
+    "default": true
    }
   ]
  },

@@ -71,8 +71,8 @@ final class Net {
         return false;
     }
 
-    /** Loads into a file next to the target, checks it and only then puts it in place. */
-    static void download(String address, File target, String sha1, Progress progress) throws IOException {
+    /** Loads into a file next to the target, checks it (sum: SHA-1 or SHA-256) and only then puts it in place. */
+    static void download(String address, File target, String sum, Progress progress) throws IOException {
         File folder = target.getParentFile();
         if (folder != null && !folder.isDirectory() && !folder.mkdirs() && !folder.isDirectory()) throw new IOException(folder.getPath());
         File part = new File(folder, "." + target.getName() + ".part");
@@ -80,7 +80,7 @@ final class Net {
         try {
             if (c.getResponseCode() / 100 != 2) throw new IOException("HTTP " + c.getResponseCode());
             long expected = c.getContentLength(), received = 0, told = 0;
-            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            MessageDigest digest = MessageDigest.getInstance(sum != null && sum.length() == 64 ? "SHA-256" : "SHA-1");
             try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part)) {
                 byte[] buffer = new byte[65536];
                 for (int n; (n = in.read(buffer)) != -1; ) {
@@ -94,7 +94,7 @@ final class Net {
                     }
                 }
             }
-            if (sha1 != null && !sha1.isEmpty() && !hex(digest.digest()).equalsIgnoreCase(sha1))
+            if (sum != null && !sum.isEmpty() && !hex(digest.digest()).equalsIgnoreCase(sum))
                 throw new Crystall.Problem("The download is damaged. Try again.", "Der Download ist beschädigt. Versuch es nochmal.");
             if (target.exists() && !target.delete() || !part.renameTo(target))
                 throw new Crystall.Problem("The file could not be saved.", "Die Datei konnte nicht gespeichert werden.");

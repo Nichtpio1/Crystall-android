@@ -9,7 +9,7 @@
       addAccount: "Sign in with Microsoft", accountNote: "Crystall needs a Minecraft: Java Edition account that you own.", remove: "Remove", removeAccount: "Remove {n} from Crystall?",
       microsoft: "Microsoft account", demo: "Demo account", expired: "Sign in again", background: "Background", bgPick: "Photo, GIF or video…", bgNone: "Default", aurora: "Aurora", nebula: "Nebula", silk: "Silk",
       overworld: "Overworld", winter: "Winter night", shots: "Screenshots", share: "Share", del: "Delete", delShot: "Delete this screenshot?", updateNone: "Crystall is up to date.", updateNew: "Crystall {v} is out",
-      updateGet: "Download", updateFail: "Could not look for updates. Is the device online?", choose: "Change profile", wait: "Something is still being downloaded or installed.",
+      updateGet: "Update now", updateLater: "Later", updateReady: "It is loaded already. Crystall closes for the installation; open it again afterwards.", updateFail: "Could not look for updates. Is the device online?", choose: "Change profile", wait: "Something is still being downloaded or installed.",
       bestTitle: "Best settings", bestUse: "Use these", bestText: "Crystall sets these for this device:\n\nResolution: {r} %\nMemory for Minecraft: {m} MB\nRender distance in “{p}”: {d} chunks\n\nYou can change all of it again later.",
       bestDone: "Settings changed", working: "Working…" },
     de: { home: "Start", mods: "Mods", profiles: "Profile", settings: "Einstellungen", cancel: "Abbrechen", ok: "OK", close: "Schließen", accounts: "Konten",
@@ -18,7 +18,7 @@
       addAccount: "Mit Microsoft anmelden", accountNote: "Crystall braucht ein Konto, dem Minecraft: Java Edition gehört.", remove: "Entfernen", removeAccount: "{n} aus Crystall entfernen?",
       microsoft: "Microsoft-Konto", demo: "Demo-Konto", expired: "Neu anmelden", background: "Hintergrund", bgPick: "Foto, GIF oder Video…", bgNone: "Standard", aurora: "Polarlicht", nebula: "Nebel", silk: "Seide",
       overworld: "Oberwelt", winter: "Winternacht", shots: "Screenshots", share: "Teilen", del: "Löschen", delShot: "Diesen Screenshot löschen?", updateNone: "Crystall ist aktuell.", updateNew: "Crystall {v} ist da",
-      updateGet: "Herunterladen", updateFail: "Konnte nicht nach Updates suchen. Ist das Gerät online?", choose: "Profil wechseln", wait: "Es wird noch etwas heruntergeladen oder installiert.",
+      updateGet: "Jetzt aktualisieren", updateLater: "Später", updateReady: "Es ist schon geladen. Crystall schließt sich für die Installation, öffne es danach wieder.", updateFail: "Konnte nicht nach Updates suchen. Ist das Gerät online?", choose: "Profil wechseln", wait: "Es wird noch etwas heruntergeladen oder installiert.",
       bestTitle: "Beste Einstellungen", bestUse: "Übernehmen", bestText: "Das stellt Crystall für dieses Gerät ein:\n\nAuflösung: {r} %\nSpeicher für Minecraft: {m} MB\nSichtweite in „{p}“: {d} Chunks\n\nDu kannst alles später wieder ändern.",
       bestDone: "Einstellungen geändert", working: "Moment…" }
   };
@@ -431,10 +431,18 @@
       if (yes) return native("best", { apply: true }).then(function () { Host.toast(t("bestDone")); Host.refresh(); });
     });
   }
+  function getUpdate() {
+    return native("getUpdate").then(function (url) { if (url) native("openURL", { url: url }); }, function (e) { Host.toast(String(e && e.message || e)); });
+  }
+  // Crystall found a newer version by itself
+  Host.updateOut = function (u) {
+    if (!$("shade").hidden || !$("over").hidden) return;
+    Host.ask({ title: t("updateNew", { v: u.version }), text: [u.ready ? t("updateReady") : "", u.notes].filter(Boolean).join("\n\n"), yes: t("updateGet"), no: t("updateLater") }).then(function (yes) { if (yes) getUpdate(); });
+  };
   function update() {
     return native("checkUpdate").then(function (u) {
       if (!u.newer) return Host.toast(t("updateNone"));
-      return Host.ask({ title: t("updateNew", { v: u.version }), text: u.notes, yes: t("updateGet") }).then(function (yes) { if (yes) native("openURL", { url: u.url }); });
+      return Host.ask({ title: t("updateNew", { v: u.version }), text: u.notes, yes: t("updateGet"), no: t("updateLater") }).then(function (yes) { if (yes) getUpdate(); });
     }, function () { Host.toast(t("updateFail")); });
   }
   function shots() {

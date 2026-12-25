@@ -332,7 +332,7 @@ public final class PcLink implements LinkServer.Home {
     public JSONObject state() throws JSONException {
         Intent battery = mContext.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         int level = battery == null ? 100 : battery.getIntExtra(BatteryManager.EXTRA_LEVEL, 100), of = battery == null ? 100 : battery.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-        return new JSONObject().put("name", deviceName()).put("model", Build.MANUFACTURER + " " + Build.MODEL).put("version", BuildConfig.VERSION_NAME)
+        return new JSONObject().put("platform", "android").put("name", deviceName()).put("model", Build.MANUFACTURER + " " + Build.MODEL).put("version", BuildConfig.VERSION_NAME)
                 .put("battery", level * 100 / Math.max(1, of)).put("charging", battery != null && battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
                 .put("free", new File(Tools.DIR_GAME_HOME).getUsableSpace()).put("streamable", false).put("java", false);
     }
