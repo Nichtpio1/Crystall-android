@@ -23,6 +23,12 @@ def change(text, *pairs):
     return text
 
 
+# Over there these pages are files, here they come from an address of their own, so "self" is what they may load
+page = (out / "browse.html").read_text(encoding="utf-8")
+(out / "browse.html").write_text(change(page, ("style-src 'unsafe-inline'; img-src https: data:", "style-src 'self' 'unsafe-inline'; img-src 'self' https: data:")),
+                                 encoding="utf-8", newline="\n")
+
+
 def between(text, start, end, new):
     a = text.index(start)
     return text[:a] + new + text[text.index(end, a):]

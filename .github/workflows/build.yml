@@ -56,5 +56,67 @@ jobs:
           mkdir -p out; V=$(cat crystall.version)
           for abi in arm64-v8a armeabi-v7a x86_64; do cp app_pojavlauncher/build/outputs/apk/release/*-$abi-release.apk out/Crystall-$V-$abi.apk; done
           echo "::notice::$(ls -l out | awk 'NR>1{print $9, int($5/1048576) " MB"}' | tr '\n' ';')"
+      # One download per kind of processor: nobody needs all three
       - uses: actions/upload-artifact@v4
-        with: { name: Crystall, path: out/*.apk, compression-level: 0 }
+        with: { name: Crystall-arm64-v8a, path: out/*-arm64-v8a.apk, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: Crystall-armeabi-v7a, path: out/*-armeabi-v7a.apk, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: Crystall-x86_64, path: out/*-x86_64.apk, compression-level: 0 }
+
+  # Opens the app in an emulator and looks at its pages. It cannot start the game: that needs somebody's own account
+  look:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Crystall-x86_64, path: out }
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          script: bash scripts/emulator_check.sh
+      - name: Keep the pictures
+        if: always()
+        run: |
+          python3 - <<'E'
+          import os
+          for name, kind in (("crash.txt", "error"), ("page.txt", "notice")):
+              if os.path.exists(name) and os.path.getsize(name):
+                  print("::" + kind + "::" + open(name, errors="replace").read()[:3900].replace("%", "%25").replace("\n", "%0A"))
+          E
+          [ -d shots ] || exit 0
+          # They go to a branch of their own, so that they can be looked at without signing in
+          mkdir pictures; cd pictures; git init -q -b pictures
+          git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          git pull -q --depth 1 origin pictures || true
+          rm -f ./*.png; cp ../shots/*.png .
+          git add -A; git commit -qm "Pictures of $GITHUB_SHA"; git push -q origin pictures
+
+  # A new number in crystall.version becomes a release, once the app has shown that it opens
+  release:
+    needs: [build, look]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: Crystall-*, path: out, merge-multiple: true }
+      - run: |
+          TAG="v$(cat crystall.version)"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG is out already"; exit 0; fi
+          gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --prerelease --title "Crystall for Android $TAG" --notes-file "release-notes/$TAG.md"

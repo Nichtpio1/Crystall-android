@@ -87,7 +87,12 @@
   }
 
   // ---------------- the list ----------------
-  function versionName(p) { return p.version === "latest-release" ? t("latest") : p.version === "latest-snapshot" ? t("snapshot") : p.version; }
+  function versionName(p) {
+    if (p.version === "latest-release") return t("latest");
+    if (p.version === "latest-snapshot") return t("snapshot");
+    var l = LOADERS.filter(function (x) { return x[0] === p.loader; })[0];
+    return l && p.inherits ? l[1] + " " + p.inherits : p.version;
+  }
   function list() {
     var head = el("div", "head"), add = el("button", "btn main", "+ " + t("add"));
     head.appendChild(el("h1", "", t("title")));

@@ -252,7 +252,7 @@ final class Bridge {
         JSONArray list = new JSONArray();
         for (String key : Crystall.keysByName(all)) {
             MinecraftProfile p = all.get(key);
-            list.put(new JSONObject().put("key", key).put("name", Crystall.name(p)).put("version", Crystall.version(p)).put("icon", Crystall.icon(p))
+            list.put(Crystall.versionInfo(Crystall.version(p)).put("key", key).put("name", Crystall.name(p)).put("version", Crystall.version(p)).put("icon", Crystall.icon(p))
                     .put("mods", Home.modCount(Tools.getGameDirPath(p))));
         }
         return list;

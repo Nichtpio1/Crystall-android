@@ -1,0 +1,33 @@
+#!/bin/bash
+# Runs in the Android emulator on GitHub: opens Crystall, walks through its pages and takes a picture of each.
+# Ends with an error when the app crashed on the way.
+mkdir -p shots
+APP=io.github.nichtpio1.crystall
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+# in the page's own units, counted from the top left of the screen
+D=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
+tap() { adb shell input tap $(($1 * D / 160)) $(($2 * D / 160)); sleep "${3:-2}"; }
+read -r W H < <(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | tr x ' ')
+W=$((W * 160 / D)); H=$((H * 160 / D))
+# the bar with the four tabs is above the system's own
+TAB=$((H - 24 - 32))
+tab() { tap $((W * (2 * $1 - 1) / 8)) $TAB "${2:-3}"; }
+adb shell settings put system screen_off_timeout 1800000
+adb install -r -g out/Crystall-*-x86_64.apk || exit 1
+adb logcat -c
+adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null
+sleep 25; shot 1-start
+sleep 20; shot 2-home
+tab 2 8; shot 3-mods
+tab 3; shot 4-profiles
+tab 4; shot 5-settings
+tab 3; tap $((W - 50)) 75; shot 6-new-profile
+tap $((W * 3 / 4)) 155 6; shot 7-fabric
+tap $((W / 2)) 190 6; shot 8-version
+adb shell input keyevent 4; sleep 2; shot 9-back
+adb shell cmd uimode night yes; sleep 6; shot 10-dark
+adb logcat -d > log.txt
+grep -E "CrystallPage|Crystall *:" log.txt | cut -c1-300 | tail -40 > page.txt
+grep -A25 "FATAL EXCEPTION\|Fatal signal" log.txt | cut -c1-240 | head -40 > crash.txt
+if [ -s crash.txt ]; then exit 1; fi
+adb shell pidof $APP >/dev/null || { echo "The app is not running any more" > crash.txt; exit 1; }
