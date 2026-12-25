@@ -6,8 +6,8 @@
 Crystall is a Minecraft: Java Edition launcher for Android phones and tablets: the Android version of
 [Crystall for iPhone and iPad](https://github.com/Nichtpio1/crystall-ios).
 
-> **Very early:** Crystall for Android is being built right now. It has not been tested on a real phone yet, and there
-> is no finished release. What works and what is still missing is listed below.
+> **Early beta:** the pages are checked in an emulator with every build, but nobody has confirmed the game on a real
+> phone yet. What works and what is still missing is listed below.
 
 * Plays Minecraft: Java Edition, from old betas to new snapshots.
 * Supports Fabric, Quilt, Forge, NeoForge and OptiFine, so you can play with mods.
@@ -20,8 +20,8 @@ Crystall is a Minecraft: Java Edition launcher for Android phones and tablets: t
 | --- | --- |
 | Playing Minecraft, versions, mod loaders, Java 8 to 25 | in, from Amethyst-Android |
 | Touch controls, controller, mouse, keyboard, gyro | in, from Amethyst-Android |
-| Crystall's Home, mod browser, profiles and settings | being built |
-| World Viewer, looks for the events, live wallpapers, loading screen | being built |
+| Crystall's Home, mod browser, profiles and settings | in |
+| World Viewer, looks for the events, live wallpapers, app icons, loading screen | in |
 | Crystall for Windows and Mac, streaming, playing from another device | planned |
 | Benchmark | planned |
 | Crystall Metal | stays on iPhone and iPad: Android has no Metal. Android uses MobileGlues, Zink and others |
@@ -35,7 +35,7 @@ Crystall is a Minecraft: Java Edition launcher for Android phones and tablets: t
 ## Install
 Crystall is in **beta**: expect bugs, and keep a backup of worlds you care about.
 
-Once there is a [release](https://github.com/Nichtpio1/Crystall-android/releases), take the `arm64-v8a` file for nearly
+From the newest [release](https://github.com/Nichtpio1/Crystall-android/releases) take the `arm64-v8a` file for nearly
 every phone, open it and allow the installation. `armeabi-v7a` is for old 32-bit phones and `x86_64` for emulators and
 Chromebooks.
 
