@@ -38,7 +38,8 @@ jobs:
           set -o pipefail
           bash scripts/languagelist_updater.sh
           gradle :app_pojavlauncher:assembleRelease 2>&1 | tee build.log || {
-            grep -E "error:|\.java:[0-9]+:|FAILURE|went wrong|^> |e: |undefined reference|fatal error|AAPT" -A2 build.log | head -30 | while read -r l; do echo "::error::$l"; done; exit 1; }
+            { grep -E "error:|\.java:[0-9]+: |undefined reference|fatal error" build.log | head -25; sed -n '/^FAILURE/,/^\* Try/p' build.log | grep -v '^$' | head -20; } > why.txt
+            python3 -c "print('::error::' + open('why.txt').read()[:3900].replace('%', '%25').replace(chr(10), '%0A'))"; exit 1; }
           mkdir -p out; V=$(cat crystall.version)
           for abi in arm64-v8a armeabi-v7a x86_64; do cp app_pojavlauncher/build/outputs/apk/release/*-$abi-release.apk out/Crystall-$V-$abi.apk; done
           echo "::notice::$(ls -l out | awk 'NR>1{print $9, int($5/1048576) " MB"}' | tr '\n' ';')"
