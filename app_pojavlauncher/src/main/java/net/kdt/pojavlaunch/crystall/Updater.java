@@ -160,8 +160,19 @@ public final class Updater {
     private static void tell(String version, String notes, boolean loaded, long now) throws JSONException {
         String told = version + " " + now / (24 * HOUR);
         if (told.equals(LauncherPreferences.DEFAULT_PREF.getString(TOLD, ""))) return;
-        if (CrystallFragment.call("CrystallHost.updateOut(" + CrystallFragment.literal(new JSONObject().put("version", version).put("notes", notes).put("ready", loaded)) + ")"))
-            LauncherPreferences.DEFAULT_PREF.edit().putString(TOLD, told).apply();
+        String script = "CrystallHost.updateOut(" + CrystallFragment.literal(new JSONObject().put("version", version).put("notes", notes).put("ready", loaded)) + ")";
+        // The answer can be here before the page is
+        for (int i = 0; i < 60 && sFront.get() != null; i++) {
+            if (CrystallFragment.call(script)) {
+                LauncherPreferences.DEFAULT_PREF.edit().putString(TOLD, told).apply();
+                return;
+            }
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
     }
 
     public static void close(Activity activity) {
