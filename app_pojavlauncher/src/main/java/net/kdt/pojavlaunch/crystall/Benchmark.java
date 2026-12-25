@@ -33,7 +33,7 @@ import java.util.Set;
 public final class Benchmark {
     private static final int MOST_PACKS = 8;
     /** What a test changes. The mod puts it back at the end; when the game closed in the middle, Crystall does. */
-    private static final String[] KEPT = {"options.txt", "config/iris.properties"};
+    private static final String[] KEPT = {"options.txt", "config/crystall-metal.properties", "config/iris.properties"};
 
     private Benchmark() {}
 
@@ -153,7 +153,7 @@ public final class Benchmark {
         if (!Crystall.versionInfo(Crystall.version(profile)).optString("loader").equals("fabric") || jarFor(Crystall.minecraft(profile)) == null)
             state.put("problem", Crystall.say("The benchmark works with Fabric and Minecraft 1.21.6 to 1.21.11. “" + Crystall.name(profile) + "” is something else.",
                     "Der Benchmark geht mit Fabric und Minecraft 1.21.6 bis 1.21.11. „" + Crystall.name(profile) + "“ ist etwas anderes."));
-        boolean draws = false;
+        boolean draws = CrystallVulkan.ID.equals(profile.pojavRendererName) && CrystallVulkan.available(context);
         for (File mod : Crystall.files(new File(game, "mods"))) {
             String name = mod.getName().toLowerCase(Locale.ROOT);
             draws |= name.startsWith("iris") && name.endsWith(".jar");
@@ -164,7 +164,7 @@ public final class Benchmark {
         for (File pack : all)
             if (pack.getName().toLowerCase(Locale.ROOT).endsWith(".zip") || new File(pack, "shaders").isDirectory()) packs.put(new JSONObject().put("id", "pack:" + pack.getName()).put("name", nameOf(pack.getName())));
         if (packs.length() == 0) state.put("packProblem", Crystall.say("This profile has no shader packs yet. You can add some under Mods.", "In diesem Profil sind noch keine Shader. Unter Mods kannst du welche holen."));
-        else if (!draws) state.put("packProblem", Crystall.say("Shader packs need Iris.", "Shader brauchen Iris."));
+        else if (!draws) state.put("packProblem", Crystall.say("Shader packs need Iris or the renderer Crystall Vulkan.", "Shader brauchen Iris oder den Renderer Crystall Vulkan."));
         state.put("packs", state.has("packProblem") ? new JSONArray() : packs);
         JSONObject report = read(new File(folder(game), "result.json"));
         if (report.optJSONArray("results") != null) state.put("report", report);

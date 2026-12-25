@@ -2,7 +2,7 @@
 # The compiler for shaders that Crystall Vulkan needs: shaderc.sh <NDK>. Takes some minutes, build.yml keeps the result
 set -e
 NDK="$1"
-VERSION=v2025.3
+VERSION=v2026.5
 OUT="$PWD/app_pojavlauncher/src/main/jni/crystallvulkan/shaderc"
 [ -f "$OUT/x86_64/libshaderc.a" ] && [ -f "$OUT/include/vk_mem_alloc.h" ] && exit 0
 WORK="$(mktemp -d)"
@@ -14,7 +14,7 @@ curl -fsSL --retry 3 https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/
 for abi in arm64-v8a armeabi-v7a x86_64; do
   cmake -S "$WORK/shaderc" -B "$WORK/$abi" -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
     -DANDROID_ABI=$abi -DANDROID_PLATFORM=android-21 -DANDROID_STL=c++_shared \
-    -DSHADERC_SKIP_TESTS=ON -DSHADERC_SKIP_EXAMPLES=ON -DSHADERC_SKIP_COPYRIGHT_CHECK=ON -DENABLE_HLSL=OFF -DSPIRV_SKIP_EXECUTABLES=ON >/dev/null
+    -DSHADERC_SKIP_TESTS=ON -DSHADERC_SKIP_EXAMPLES=ON -DSHADERC_SKIP_COPYRIGHT_CHECK=ON -DSPIRV_SKIP_EXECUTABLES=ON >/dev/null
   cmake --build "$WORK/$abi" --target shaderc_combined | tail -1
   mkdir -p "$OUT/$abi"
   cp "$WORK/$abi/libshaderc/libshaderc_combined.a" "$OUT/$abi/libshaderc.a"

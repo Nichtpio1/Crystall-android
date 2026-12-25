@@ -26,7 +26,7 @@ Crystall is a Minecraft: Java Edition launcher for Android phones and tablets: t
 | Streaming to and from a PC, playing from another device | planned |
 | Benchmark (Fabric, 1.21.6 to 1.21.11) | in |
 | Updates itself: loads new versions in the Wi-Fi; from Android 12 on without a tap | in |
-| Crystall Metal | stays on iPhone and iPad: Android has no Metal. Android uses MobileGlues, Zink and others |
+| Crystall Metal | on Android it is **Crystall Vulkan** (beta): draws Minecraft 1.21.6 to 1.21.11 with Fabric without OpenGL and plays shader packs without Iris. Everything else uses MobileGlues, Zink and others |
 | Minecraft Legends and Dungeons | not planned yet: they need a whole Windows engine for Android |
 
 ## Requirements
@@ -65,6 +65,8 @@ Minecraft is a trademark of Mojang and Microsoft. Crystall is not connected to t
 * [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher): [GLGPL](https://github.com/PojavLauncherTeam/PojavLauncher/blob/v3_openjdk/LICENSE)
 * Android Support Libraries: [Apache License 2.0](https://android.googlesource.com/platform/prebuilts/maven_repo/android/+/master/NOTICE.txt).
 * [GL4ES](https://github.com/AngelAuraMC/gl4es): [MIT License](https://github.com/ptitSeb/gl4es/blob/master/LICENSE).
+* [Shaderc](https://github.com/google/shaderc) with glslang and SPIRV-Tools, in Crystall Vulkan: [Apache License 2.0](https://github.com/google/shaderc/blob/main/LICENSE).
+* [Vulkan Memory Allocator](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator), in Crystall Vulkan: [MIT License](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/blob/master/LICENSE.txt).
 * [MobileGlues](https://github.com/MobileGL-Dev/MobileGlues): [LGPL-2.1 License](https://github.com/MobileGL-Dev/MobileGlues/blob/dev-es/LICENSE).
 * [Krypton Wrapper](https://github.com/BZLZHH/NG-GL4ES): [MIT License](https://github.com/BZLZHH/NG-GL4ES/blob/main/LICENSE)
 * [ANGLE](https://chromium.googlesource.com/angle/angle): [All Rights Reserved](app_pojavlauncher/src/main/assets/licenses/ANGLE_LICENSE).
