@@ -43,6 +43,8 @@ import java.util.List;
  * tap, so it can also happen at night while nobody uses the device.
  */
 public final class Updater {
+    /** The same list as a plain file: GitHub answers only 60 questions an hour for one address, and a mobile network shares one between many phones */
+    private static final String LIST = "https://raw.githubusercontent.com/Nichtpio1/Crystall-android/updates/releases.json";
     private static final String RELEASES = "https://api.github.com/repos/Nichtpio1/Crystall-android/releases?per_page=5";
     private static final String PREF = "crystall_update", LOOKED = "crystall_update_looked", TOLD = "crystall_update_told", ASKED = "crystall_update_asked";
     private static final int JOB = 5201;
@@ -58,7 +60,12 @@ public final class Updater {
 
     /** {newer, version, notes, url, file, sha256, size} of the newest build on GitHub */
     static JSONObject check() throws IOException, JSONException {
-        JSONArray releases = (JSONArray) Net.json(RELEASES);
+        JSONArray releases;
+        try {
+            releases = (JSONArray) Net.json(LIST);
+        } catch (IOException e) {
+            releases = (JSONArray) Net.json(RELEASES);
+        }
         JSONObject best = null;
         for (int i = 0; i < releases.length(); i++) {
             JSONObject r = releases.getJSONObject(i);

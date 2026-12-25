@@ -11,6 +11,8 @@ adb shell settings put system screen_off_timeout 1800000
 mkdir -p shots
 D=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
 read -r W H < <(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | tr x ' ')
+# The list of versions can be five minutes old
+for i in $(seq 20); do curl -sL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/updates/releases.json" | grep -q "\"v$(cat crystall.version)\"" && break; sleep 20; done
 adb logcat -c
 adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null
 for i in $(seq 1 24); do
