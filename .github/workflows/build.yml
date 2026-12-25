@@ -154,5 +154,14 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           script: bash scripts/update_check.sh
-      - if: failure()
-        run: '[ -s crash.txt ] && echo "::error::$(head -c 3500 crash.txt | tr "%" " " | sed ":a;N;$!ba;s/\n/%0A/g")"; true'
+      - if: always()
+        run: |
+          python3 - <<'E'
+          import os
+          if os.path.exists("crash.txt"): print("::error::" + open("crash.txt", errors="replace").read()[:3900].replace("%", "%25").replace("\n", "%0A"))
+          E
+          mkdir pictures; cd pictures; git init -q -b pictures
+          git config user.name github-actions; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          git pull -q --depth 1 origin pictures; cp ../shots/*.png .
+          git add -A; git commit -qm "Pictures of the update, $GITHUB_SHA"; git push -q origin pictures

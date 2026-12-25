@@ -36,6 +36,8 @@
   @media (min-width: 640px) { #shade { align-items: center; } #sheet { border-radius: 22px; } }
   #sheet h3 { font-size: 20px; margin: 0 4px 6px; }
   #sheet p { margin: 0 4px 12px; color: var(--label2); white-space: pre-line; overflow-wrap: anywhere; }
+  /* Long notes scroll by themselves: the buttons under them stay in sight */
+  #sheet .long { max-height: 46vh; overflow-y: auto; }
   #sheet .card { background: var(--fill); }
   #sheet .card + .card, #sheet .card + p { margin-top: 12px; }
   #sheet h4 { font-size: 13px; font-weight: 600; color: var(--label2); margin: 16px 4px 7px; }

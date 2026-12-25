@@ -235,7 +235,7 @@
   // Asks a question; answers true or false
   Host.ask = function (o) {
     return sheet(o.title, function (box, done) {
-      if (o.text) box.appendChild(el("p", "", o.text));
+      if (o.text) box.appendChild(el("p", "long", o.text));
       var list = [[o.no || (o.yes ? t("cancel") : t("ok")), function () { done(false); }]];
       if (o.yes) list.push([o.yes, function () { done(true); }, o.red ? "red" : "main"]);
       buttons(box, list);

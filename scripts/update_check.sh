@@ -7,15 +7,22 @@ adb install -r -g old/*-x86_64.apk || exit 1
 echo "before: $(version)"
 # What the player allows once
 adb shell appops set $APP REQUEST_INSTALL_PACKAGES allow
+adb shell settings put system screen_off_timeout 1800000
+mkdir -p shots
+D=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
+read -r W H < <(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | tr x ' ')
 adb logcat -c
 adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null
 for i in $(seq 1 24); do
   sleep 10
   [ "$(version)" = "$WANT" ] && { echo "::notice::Updated itself to $WANT"; exit 0; }
-  adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1
+  [ $i -le 8 ] && adb exec-out screencap -p > shots/2$i-update.png
+  adb shell rm -f /sdcard/w.xml; adb shell uiautomator dump /sdcard/w.xml 2>&1 | head -1
   B=$(adb shell cat /sdcard/w.xml | grep -o '<node[^>]*text="\(Update now\|Update\)"[^>]*' | grep -o 'bounds="[^"]*"' | tail -1 | grep -o '[0-9]*' | tr '\n' ' ')
   read -r X1 Y1 X2 Y2 <<< "$B"
-  [ -n "$Y2" ] && { echo "tap $B"; adb shell input tap $(((X1 + X2) / 2)) $(((Y1 + Y2) / 2)); }
+  if [ -n "$Y2" ]; then echo "tap $B"; adb shell input tap $(((X1 + X2) / 2)) $(((Y1 + Y2) / 2))
+  # The page moves all the time, then Android cannot say what is on it: where the right button of the question is
+  elif [ $((i % 3)) = 2 ]; then adb shell input tap $((W * 3 / 4)) $((H - 70 * D / 160)); fi
 done
 { echo "Still $(version), not $WANT"; adb logcat -d | grep -E "Crystall|PackageInstaller|FATAL|PojavCrash" | cut -c1-240 | tail -30; } > crash.txt
 cat crash.txt; exit 1
