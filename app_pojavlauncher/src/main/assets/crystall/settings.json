@@ -1,0 +1,647 @@
+[
+ {
+  "id": "crystall",
+  "name": "Crystall",
+  "items": [
+   {
+    "kind": "choice",
+    "key": "force_english",
+    "name": {
+     "en": "Language",
+     "de": "Sprache"
+    },
+    "options": [
+     [
+      "false",
+      {
+       "en": "Like the device",
+       "de": "Wie das Gerät"
+      }
+     ],
+     [
+      "true",
+      "English"
+     ]
+    ],
+    "default": "false",
+    "look": true,
+    "bool": true
+   },
+   {
+    "kind": "switch",
+    "key": "crystall_events",
+    "name": {
+     "en": "Event looks",
+     "de": "Looks zu den Events"
+    },
+    "sub": {
+     "en": "Christmas, New Year, Valentine's Day, Carnival, Easter, Minecraft's birthday, summer and Halloween. Each look comes and goes by itself.",
+     "de": "Weihnachten, Neujahr, Valentinstag, Fasching, Ostern, Minecrafts Geburtstag, Sommer und Halloween. Jeder Look kommt und geht von selbst."
+    },
+    "default": true,
+    "look": true
+   },
+   {
+    "kind": "choice",
+    "key": "crystall_loading",
+    "name": {
+     "en": "Loading screen",
+     "de": "Ladebildschirm"
+    },
+    "options": [
+     [
+      "white",
+      {
+       "en": "White",
+       "de": "Weiß"
+      }
+     ],
+     [
+      "ice",
+      {
+       "en": "Ice",
+       "de": "Eis"
+      }
+     ],
+     [
+      "pink",
+      "Pink"
+     ],
+     [
+      "off",
+      {
+       "en": "Show the log",
+       "de": "Log zeigen"
+      }
+     ]
+    ],
+    "default": "white",
+    "sub": {
+     "en": "The crystal that builds itself while the game starts",
+     "de": "Der Kristall, der sich beim Spielstart aufbaut"
+    },
+    "look": true
+   },
+   {
+    "kind": "choice",
+    "key": "crystall_icon",
+    "name": {
+     "en": "App icon",
+     "de": "App-Icon"
+    },
+    "options": [
+     [
+      "crystall",
+      "Crystall"
+     ],
+     [
+      "auto",
+      {
+       "en": "Goes with the events",
+       "de": "Passt zu den Events"
+      }
+     ],
+     [
+      "emerald",
+      {
+       "en": "Emerald",
+       "de": "Smaragd"
+      }
+     ],
+     [
+      "mono",
+      "Mono"
+     ],
+     [
+      "pixel",
+      "Pixel"
+     ]
+    ],
+    "default": "crystall",
+    "sub": {
+     "en": "Changes when you leave Crystall. You may have to put it on the home screen again.",
+     "de": "Ändert sich, wenn du Crystall verlässt. Vielleicht musst du es neu auf den Startbildschirm legen."
+    }
+   },
+   {
+    "kind": "open",
+    "action": "background",
+    "name": {
+     "en": "Background",
+     "de": "Hintergrund"
+    },
+    "sub": {
+     "en": "A photo, GIF, video or live wallpaper",
+     "de": "Foto, GIF, Video oder Live-Hintergrund"
+    }
+   }
+  ]
+ },
+ {
+  "id": "video",
+  "name": {
+   "en": "Picture",
+   "de": "Bild"
+  },
+  "items": [
+   {
+    "kind": "range",
+    "key": "resolutionRatio",
+    "name": {
+     "en": "Resolution",
+     "de": "Auflösung"
+    },
+    "sub": {
+     "en": "Lower runs faster and keeps the phone cooler",
+     "de": "Niedriger läuft schneller und das Handy bleibt kühler"
+    },
+    "min": 25,
+    "max": 100,
+    "step": 5,
+    "default": 100,
+    "unit": " %"
+   },
+   {
+    "kind": "switch",
+    "key": "sustainedPerformance",
+    "name": {
+     "en": "Steady speed",
+     "de": "Gleichmäßige Leistung"
+    },
+    "sub": {
+     "en": "A little slower at first, but it does not drop when the phone gets warm",
+     "de": "Am Anfang etwas langsamer, dafür bricht nichts ein, wenn das Handy warm wird"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "force_vsync",
+    "name": {
+     "en": "Limit to the display's rate",
+     "de": "Auf Bildschirmtakt begrenzen"
+    },
+    "sub": {
+     "en": "Saves battery and heat",
+     "de": "Spart Akku und Wärme"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "alternate_surface",
+    "name": {
+     "en": "Fast drawing surface",
+     "de": "Schnelle Zeichenfläche"
+    },
+    "sub": {
+     "en": "Turn it off if the picture stays black",
+     "de": "Ausschalten, wenn das Bild schwarz bleibt"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "ignoreNotch",
+    "name": {
+     "en": "Use the area around the camera",
+     "de": "Bereich um die Kamera nutzen"
+    },
+    "default": false
+   },
+   {
+    "kind": "open",
+    "action": "nativeSettings",
+    "name": {
+     "en": "Renderer options",
+     "de": "Renderer-Optionen"
+    },
+    "sub": "MobileGlues",
+    "more": {
+     "page": "renderer"
+    }
+   }
+  ]
+ },
+ {
+  "id": "java",
+  "name": "Java",
+  "items": [
+   {
+    "kind": "range",
+    "key": "allocation",
+    "name": {
+     "en": "Memory for Minecraft",
+     "de": "Speicher für Minecraft"
+    },
+    "sub": {
+     "en": "Too much makes Android close the game",
+     "de": "Zu viel, und Android beendet das Spiel"
+    },
+    "min": 256,
+    "max": 2048,
+    "step": 8,
+    "default": 2048,
+    "unit": " MB"
+   },
+   {
+    "kind": "text",
+    "key": "javaArgs",
+    "name": {
+     "en": "Java arguments",
+     "de": "Java-Argumente"
+    },
+    "sub": {
+     "en": "For all profiles",
+     "de": "Für alle Profile"
+    },
+    "default": ""
+   },
+   {
+    "kind": "open",
+    "action": "runtimes",
+    "name": {
+     "en": "Java versions",
+     "de": "Java-Versionen"
+    },
+    "sub": {
+     "en": "Install or remove one; Crystall gets the right one by itself",
+     "de": "Installieren oder entfernen; die passende holt Crystall von selbst"
+    }
+   }
+  ]
+ },
+ {
+  "id": "controls",
+  "name": {
+   "en": "Controls",
+   "de": "Steuerung"
+  },
+  "items": [
+   {
+    "kind": "open",
+    "action": "controls",
+    "name": {
+     "en": "Edit touch buttons",
+     "de": "Touch-Tasten bearbeiten"
+    }
+   },
+   {
+    "kind": "range",
+    "key": "buttonscale",
+    "name": {
+     "en": "Button size",
+     "de": "Tastengröße"
+    },
+    "min": 80,
+    "max": 250,
+    "step": 5,
+    "default": 100,
+    "unit": " %"
+   },
+   {
+    "kind": "switch",
+    "key": "buttonAllCaps",
+    "name": {
+     "en": "Capital letters on buttons",
+     "de": "Großbuchstaben auf Tasten"
+    },
+    "default": true
+   },
+   {
+    "kind": "switch",
+    "key": "disableGestures",
+    "name": {
+     "en": "No touch gestures",
+     "de": "Keine Touch-Gesten"
+    },
+    "sub": {
+     "en": "Holding and tapping no longer break or place blocks",
+     "de": "Halten und Tippen baut keine Blöcke mehr ab oder an"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "disableDoubleTap",
+    "name": {
+     "en": "No swapping hands by double tap",
+     "de": "Kein Handwechsel mit Doppeltipp"
+    },
+    "default": false
+   },
+   {
+    "kind": "range",
+    "key": "timeLongPressTrigger",
+    "name": {
+     "en": "Hold time to break blocks",
+     "de": "Haltezeit zum Abbauen"
+    },
+    "min": 100,
+    "max": 1000,
+    "step": 10,
+    "default": 300,
+    "unit": " ms"
+   },
+   {
+    "kind": "switch",
+    "key": "keyboardPanning",
+    "name": {
+     "en": "Move the picture above the keyboard",
+     "de": "Bild über die Tastatur schieben"
+    },
+    "default": true
+   },
+   {
+    "kind": "range",
+    "key": "mousescale",
+    "name": {
+     "en": "Pointer size",
+     "de": "Zeigergröße"
+    },
+    "min": 25,
+    "max": 300,
+    "step": 5,
+    "default": 100,
+    "unit": " %"
+   },
+   {
+    "kind": "range",
+    "key": "mousespeed",
+    "name": {
+     "en": "Pointer speed",
+     "de": "Zeigertempo"
+    },
+    "min": 25,
+    "max": 300,
+    "step": 5,
+    "default": 100,
+    "unit": " %"
+   },
+   {
+    "kind": "switch",
+    "key": "mouse_start",
+    "name": {
+     "en": "Start with the pointer",
+     "de": "Mit Zeiger starten"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "always_grab_mouse",
+    "name": {
+     "en": "Always catch a real mouse",
+     "de": "Echte Maus immer einfangen"
+    },
+    "default": false
+   }
+  ]
+ },
+ {
+  "id": "pad",
+  "name": {
+   "en": "Controller and motion",
+   "de": "Controller und Bewegung"
+  },
+  "items": [
+   {
+    "kind": "open",
+    "action": "padButtons",
+    "name": {
+     "en": "Controller buttons",
+     "de": "Controller-Tasten"
+    },
+    "sub": {
+     "en": "What each button does",
+     "de": "Was jede Taste macht"
+    }
+   },
+   {
+    "kind": "range",
+    "key": "gamepad_deadzone_scale",
+    "name": {
+     "en": "Dead zone of the sticks",
+     "de": "Totzone der Sticks"
+    },
+    "sub": {
+     "en": "Higher if the view moves by itself",
+     "de": "Höher, wenn sich die Sicht von selbst bewegt"
+    },
+    "min": 50,
+    "max": 200,
+    "step": 5,
+    "default": 100,
+    "unit": " %"
+   },
+   {
+    "kind": "switch",
+    "key": "gamepadPassthruForced",
+    "name": {
+     "en": "Hand the controller to mods",
+     "de": "Controller an Mods geben"
+    },
+    "sub": {
+     "en": "For Controlify and other controller mods",
+     "de": "Für Controlify und andere Controller-Mods"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "enableGyro",
+    "name": {
+     "en": "Aim by tilting",
+     "de": "Zielen durch Kippen"
+    },
+    "default": false
+   },
+   {
+    "kind": "range",
+    "key": "gyroSensitivity",
+    "name": {
+     "en": "Tilt speed",
+     "de": "Kipp-Tempo"
+    },
+    "min": 25,
+    "max": 300,
+    "step": 5,
+    "default": 100,
+    "unit": " %"
+   },
+   {
+    "kind": "switch",
+    "key": "gyroSmoothing",
+    "name": {
+     "en": "Smooth tilting",
+     "de": "Kippen glätten"
+    },
+    "default": true
+   },
+   {
+    "kind": "switch",
+    "key": "gyroInvertX",
+    "name": {
+     "en": "Turn tilting around, left and right",
+     "de": "Kippen umkehren, links und rechts"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "gyroInvertY",
+    "name": {
+     "en": "Turn tilting around, up and down",
+     "de": "Kippen umkehren, oben und unten"
+    },
+    "default": false
+   },
+   {
+    "kind": "switch",
+    "key": "forceEnableTouchController",
+    "name": {
+     "en": "Always on for the TouchController mod",
+     "de": "Für die Mod TouchController immer an"
+    },
+    "default": false
+   }
+  ]
+ },
+ {
+  "id": "more",
+  "name": {
+   "en": "More",
+   "de": "Mehr"
+  },
+  "items": [
+   {
+    "kind": "switch",
+    "key": "checkLibraries",
+    "name": {
+     "en": "Check game files before the start",
+     "de": "Spieldateien vor dem Start prüfen"
+    },
+    "default": true
+   },
+   {
+    "kind": "switch",
+    "key": "arc_capes",
+    "name": "Arc Capes",
+    "default": false
+   },
+   {
+    "kind": "choice",
+    "key": "downloadSource",
+    "name": {
+     "en": "Download source",
+     "de": "Download-Quelle"
+    },
+    "options": [
+     [
+      "default",
+      "Mojang"
+     ],
+     [
+      "bmclapi",
+      "BMCLAPI"
+     ]
+    ],
+    "default": "default"
+   },
+   {
+    "kind": "switch",
+    "key": "bigCoreAffinity",
+    "name": {
+     "en": "Use the big processor cores",
+     "de": "Große Prozessorkerne nutzen"
+    },
+    "sub": {
+     "en": "Experimental",
+     "de": "Experimentell"
+    },
+    "default": false
+   },
+   {
+    "kind": "open",
+    "action": "permissions",
+    "name": {
+     "en": "Notifications and microphone",
+     "de": "Mitteilungen und Mikrofon"
+    },
+    "sub": {
+     "en": "For downloads and voice chat mods",
+     "de": "Für Downloads und Voice-Chat-Mods"
+    }
+   },
+   {
+    "kind": "open",
+    "action": "nativeSettings",
+    "name": {
+     "en": "All other settings",
+     "de": "Alle weiteren Einstellungen"
+    },
+    "more": {
+     "page": "main"
+    }
+   }
+  ]
+ },
+ {
+  "id": "about",
+  "name": {
+   "en": "About",
+   "de": "Über"
+  },
+  "items": [
+   {
+    "kind": "open",
+    "action": "checkUpdate",
+    "name": {
+     "en": "Check for updates",
+     "de": "Nach Updates suchen"
+    },
+    "version": true
+   },
+   {
+    "kind": "open",
+    "action": "openURL",
+    "name": "Discord",
+    "sub": {
+     "en": "Help and news",
+     "de": "Hilfe und Neues"
+    },
+    "more": {
+     "url": "https://discord.gg/7FeUgZ2kpY"
+    }
+   },
+   {
+    "kind": "open",
+    "action": "openURL",
+    "name": "GitHub",
+    "sub": {
+     "en": "Free software under the GNU GPL v3",
+     "de": "Freie Software unter der GNU GPL v3"
+    },
+    "more": {
+     "url": "https://github.com/Nichtpio1/Crystall-android"
+    }
+   },
+   {
+    "kind": "open",
+    "action": "openURL",
+    "name": {
+     "en": "Website",
+     "de": "Webseite"
+    },
+    "sub": "Crystall",
+    "more": {
+     "url": "https://nichtpio1.github.io/crystall-ios/"
+    }
+   }
+  ],
+  "note": {
+   "en": "Based on Amethyst-Android by AngelAuraMC and PojavLauncher.",
+   "de": "Basiert auf Amethyst-Android von AngelAuraMC und PojavLauncher."
+  }
+ }
+]

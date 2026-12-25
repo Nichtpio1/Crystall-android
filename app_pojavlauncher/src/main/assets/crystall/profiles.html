@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>Profiles</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="events.css">
+<style>
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .head .btn { min-height: 40px; padding: 0 16px; }
+  .prof .row { min-height: 66px; }
+  .playing { flex: none; width: 42px; height: 42px; border-radius: 21px; background: var(--accent-fill); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .playing svg { width: 13px; height: 15px; margin-left: 2px; }
+  .loaders { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .loaders button { background: var(--card); border-radius: 14px; padding: 13px 14px; min-height: 84px; }
+  .loaders b { display: block; }
+  .loaders small { color: var(--label2); font-size: 13px; }
+  .seg { display: flex; background: var(--fill); border-radius: 11px; padding: 3px; margin: 10px 0; }
+  .seg button { flex: 1; text-align: center; padding: 8px 4px; border-radius: 9px; font-size: 14.5px; min-width: 0; }
+  .seg .on { background: var(--card); font-weight: 600; }
+  label.f { display: block; margin: 14px 0 0; }
+  label.f > span { display: block; font-size: 13.5px; color: var(--label2); margin: 0 4px 6px; }
+  .icons { display: flex; gap: 12px; align-items: center; }
+  .icons .pix { width: 64px; height: 64px; border-radius: 14px; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+(function () {
+  "use strict";
+  var T = {
+    en: { title: "Profiles", add: "New", none: "No profiles yet.", mods: "{n} mods", vanilla: "Vanilla", latest: "Latest release", snapshot: "Latest snapshot", pickLoader: "New profile",
+      vanillaSub: "Minecraft without mods", fabricSub: "Most mods for new versions", quiltSub: "Runs Fabric mods too", forgeSub: "The classic, many big mods", neoforgeSub: "Forge's successor, 1.20.2 and newer", optifineSub: "Shaders and zoom, no other mods",
+      cleanroomSub: "Forge 1.12.2 for new Java. Experimental here", version: "Minecraft version", release: "Releases", snaps: "Snapshots", old: "Old", search: "Search a version", offline: "The list could not be loaded. Is the device online?", retry: "Try again",
+      loaderVersion: "Version of {l}", newest: "newest", name: "Name", own: "Own game folder", ownSub: "Mods, worlds and settings stay apart from other profiles", create: "Create profile", creating: "Creating…",
+      installer: "{l} brings its own installer. It opens as soon as it is downloaded and closes by itself.", icon: "Icon", pickIcon: "Choose a picture", resetIcon: "Reset", renderer: "Renderer", auto: "Auto", java: "Java", args: "Java arguments", argsHint: "Only if you know what they do",
+      controls: "Touch controls", standard: "Standard", folder: "Game folder", open: "Open", play: "Play", save: "Save", dup: "Copy this profile", del: "Delete this profile", delTitle: "Delete “{n}”?", delText: "The profile goes away. Its game folder with worlds and mods stays on the device.",
+      delYes: "Delete", other: "More to install", otherSub: "A modpack file, Better Than Adventure, LWJGL3ify", best: "Best settings", bestSub: "Set up for this device", saved: "Saved", cleanTitle: "Cleanroom", cleanText: "Cleanroom's makers want you to get the installer from their own page. Download the installer there, then come back and choose it with “Run a .jar”.", cleanOpen: "Open their page", cleanRun: "Run a .jar", world: "Worlds" },
+    de: { title: "Profile", add: "Neu", none: "Noch keine Profile.", mods: "{n} Mods", vanilla: "Vanilla", latest: "Neueste Version", snapshot: "Neuester Snapshot", pickLoader: "Neues Profil",
+      vanillaSub: "Minecraft ohne Mods", fabricSub: "Die meisten Mods für neue Versionen", quiltSub: "Kann auch Fabric-Mods", forgeSub: "Der Klassiker, viele große Mods", neoforgeSub: "Nachfolger von Forge, ab 1.20.2", optifineSub: "Shader und Zoom, keine anderen Mods",
+      cleanroomSub: "Forge 1.12.2 für neues Java. Hier experimentell", version: "Minecraft-Version", release: "Versionen", snaps: "Snapshots", old: "Alte", search: "Version suchen", offline: "Die Liste konnte nicht geladen werden. Ist das Gerät online?", retry: "Nochmal",
+      loaderVersion: "Version von {l}", newest: "neueste", name: "Name", own: "Eigener Spielordner", ownSub: "Mods, Welten und Einstellungen bleiben von anderen Profilen getrennt", create: "Profil erstellen", creating: "Wird erstellt…",
+      installer: "{l} hat einen eigenen Installer. Er öffnet sich, sobald er geladen ist, und schließt sich von selbst.", icon: "Icon", pickIcon: "Bild wählen", resetIcon: "Zurücksetzen", renderer: "Renderer", auto: "Automatisch", java: "Java", args: "Java-Argumente", argsHint: "Nur, wenn du weißt, was sie tun",
+      controls: "Touch-Steuerung", standard: "Standard", folder: "Spielordner", open: "Öffnen", play: "Spielen", save: "Speichern", dup: "Dieses Profil kopieren", del: "Dieses Profil löschen", delTitle: "„{n}“ löschen?", delText: "Das Profil verschwindet. Sein Spielordner mit Welten und Mods bleibt auf dem Gerät.",
+      delYes: "Löschen", other: "Mehr installieren", otherSub: "Modpack-Datei, Better Than Adventure, LWJGL3ify", best: "Beste Einstellungen", bestSub: "Für dieses Gerät einrichten", saved: "Gespeichert", cleanTitle: "Cleanroom", cleanText: "Die Macher von Cleanroom möchten, dass du den Installer von ihrer eigenen Seite holst. Lade ihn dort herunter, komm zurück und wähle ihn mit „.jar ausführen“ aus.", cleanOpen: "Ihre Seite öffnen", cleanRun: ".jar ausführen", world: "Welten" }
+  };
+  var LOADERS = [["vanilla", "Vanilla"], ["fabric", "Fabric"], ["quilt", "Quilt"], ["forge", "Forge"], ["neoforge", "NeoForge"], ["optifine", "OptiFine"], ["cleanroom", "Cleanroom"]];
+  var CHEV = '<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var main = document.getElementById("main"), steps = [], Host = function () { return window.top.CrystallHost; };
+  function t(k, m) { return (window.say(T)[k] || k).replace(/\{(\w)\}/g, function (a, x) { return m && m[x] != null ? m[x] : a; }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function icon(src) { var i = el("img", "pix"); i.alt = ""; i.src = src || "icon/grass"; i.onerror = function () { i.onerror = null; i.src = "icon/grass"; }; return i; }
+
+  // One screen after another; back() goes to the one before
+  function screen(draw) { steps.push(draw); show(); }
+  function show() { main.textContent = ""; steps[steps.length - 1](); scrollTo(0, 0); }
+  window.back = function () { if (steps.length < 2) return false; steps.pop(); show(); return true; };
+  window.refresh = function () { if (steps.length === 1) show(); };
+  window.create = function (loader) {
+    steps.length = 1; screen(loaders);
+    LOADERS.forEach(function (l) { if (l[0] === loader) screen(function () { versions(l[0], l[1]); }); });
+  };
+  function title(text) {
+    var top = el("div", "top"), b = el("button", "back"), h = el("h1", "", text);
+    b.innerHTML = '<svg viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2 2 9l7 7"/></svg>';
+    b.setAttribute("aria-label", "Back");
+    b.onclick = window.back;
+    top.appendChild(b); top.appendChild(h); main.appendChild(top);
+  }
+  function row(card, name, sub, value, press, extra) {
+    var r = el(press ? "button" : "div", "row " + (extra || "")), text = el("span", "t");
+    text.appendChild(el("b", "", name));
+    if (sub) text.appendChild(el("small", "", sub));
+    r.appendChild(text);
+    if (value != null) { var v = el("span", "v", value); r.appendChild(v); r.value = v; }
+    if (press) { r.insertAdjacentHTML("beforeend", CHEV); r.onclick = press; }
+    card.appendChild(r);
+    return r;
+  }
+  function failed(again) {
+    var p = el("p", "note", t("offline")), b = el("button", "btn", t("retry")), box = el("div", "btns");
+    b.onclick = again; box.appendChild(b);
+    main.appendChild(p); main.appendChild(box);
+  }
+
+  // ---------------- the list ----------------
+  function versionName(p) { return p.version === "latest-release" ? t("latest") : p.version === "latest-snapshot" ? t("snapshot") : p.version; }
+  function list() {
+    var head = el("div", "head"), add = el("button", "btn main", "+ " + t("add"));
+    head.appendChild(el("h1", "", t("title")));
+    add.onclick = function () { screen(loaders); };
+    head.appendChild(add);
+    main.appendChild(head);
+    var box = el("div", "card prof");
+    main.appendChild(box);
+    app("profileList").then(function (all) {
+      box.textContent = "";
+      if (!all.length) box.appendChild(el("div", "row", t("none")));
+      all.forEach(function (p) {
+        var r = el("div", "row"), info = el("button", "t"), play = el("button", "playing");
+        info.appendChild(el("b", "", p.name));
+        info.appendChild(el("small", "", versionName(p) + (p.mods ? " · " + t("mods", { n: p.mods }) : "")));
+        info.onclick = function () { app("selectProfile", { key: p.key }).then(function () { Host().refresh(); }); screen(function () { edit(p.key); }); };
+        play.innerHTML = '<svg viewBox="0 0 12 14" fill="currentColor"><path d="M0 1.2v11.6c0 .9 1 1.5 1.8 1L11.4 8c.8-.5.8-1.6 0-2.1L1.800.2C1-.3 0 .3 0 1.200z"/></svg>';
+        play.setAttribute("aria-label", t("play") + " " + p.name);
+        play.onclick = function () { app("selectProfile", { key: p.key }).then(function () { return app("play"); }); };
+        r.appendChild(icon(p.icon)); r.appendChild(info); r.appendChild(play);
+        box.appendChild(r);
+      });
+    });
+    var more = el("div", "card");
+    more.style.marginTop = "16px";
+    row(more, t("best"), t("bestSub"), null, function () { app("bestSettings"); });
+    row(more, t("other"), t("otherSub"), null, function () { app("moreProfiles"); });
+    main.appendChild(more);
+  }
+
+  // ---------------- a new one ----------------
+  function loaders() {
+    title(t("pickLoader"));
+    var grid = el("div", "loaders");
+    LOADERS.forEach(function (l) {
+      var b = el("button");
+      b.appendChild(el("b", "", l[1]));
+      b.appendChild(el("small", "", t(l[0] + "Sub")));
+      b.onclick = function () {
+        if (l[0] !== "cleanroom") return screen(function () { versions(l[0], l[1]); });
+        Host().pick(t("cleanTitle"), [{ id: "open", name: t("cleanOpen"), sub: "download.cleanroommc.com" }, { id: "run", name: t("cleanRun") }], t("cleanText")).then(function (what) {
+          if (what === "open") app("openURL", { url: "https://download.cleanroommc.com/" });
+          if (what === "run") app("runJar");
+        });
+      };
+      grid.appendChild(b);
+    });
+    main.appendChild(grid);
+  }
+  var kind = "release";
+  function versions(loader, name) {
+    title(name);
+    var box = el("div"), spin = el("div", "spin");
+    main.appendChild(box); box.appendChild(spin);
+    app("gameVersions", { loader: loader }).then(function (all) {
+      box.textContent = "";
+      var find = el("input"), seg = el("div", "seg"), out = el("div", "card"), kinds = [["release", "release"], ["snapshot", "snaps"], ["old", "old"]].filter(function (k) { return all.some(function (v) { return v.type === k[0]; }); });
+      find.type = "search"; find.placeholder = t("search");
+      box.appendChild(find);
+      if (kinds.length > 1) box.appendChild(seg); else out.style.marginTop = "12px";
+      box.appendChild(out);
+      if (!kinds.some(function (k) { return k[0] === kind; })) kind = kinds.length ? kinds[0][0] : "release";
+      function fill() {
+        seg.textContent = "";
+        kinds.forEach(function (k) { var b = el("button", kind === k[0] ? "on" : "", t(k[1])); b.onclick = function () { kind = k[0]; fill(); }; seg.appendChild(b); });
+        out.textContent = "";
+        var words = find.value.trim().toLowerCase();
+        all.filter(function (v) { return words ? v.id.toLowerCase().indexOf(words) >= 0 : v.type === kind; }).slice(0, 400).forEach(function (v) {
+          row(out, v.id, v.date || "", null, function () { screen(function () { finish(loader, name, v.id); }); });
+        });
+      }
+      find.oninput = fill;
+      fill();
+    }, function () { box.textContent = ""; failed(function () { show(); }); });
+  }
+  function field(name, input, note) {
+    var l = el("label", "f");
+    l.appendChild(el("span", "", name)); l.appendChild(input);
+    if (note) l.appendChild(el("div", "note", note));
+    main.appendChild(l);
+    return input;
+  }
+  function choice(options, now) {
+    var s = el("select");
+    options.forEach(function (o) { var e = el("option", "", o[1]); e.value = o[0]; s.appendChild(e); });
+    s.value = now == null ? "" : now;
+    if (s.selectedIndex < 0) { var e = el("option", "", now); e.value = now; s.appendChild(e); s.value = now; }
+    return s;
+  }
+  function finish(loader, label, mc) {
+    title(label + " " + mc);
+    var name = el("input"), pick = null, make = el("button", "btn main", t("create")), box = el("div", "card"), own = el("input", "switch"), line = el("label", "row"), text = el("span", "t"), bar = el("div", "btns");
+    name.type = "text"; name.maxLength = 60; name.value = (loader === "vanilla" ? "Minecraft" : label) + " " + mc;
+    if (loader !== "optifine") field(t("name"), name);
+    if (loader !== "vanilla") {
+      make.disabled = true;
+      pick = field(t("loaderVersion", { l: label }), choice([["", "…"]], ""));
+      app("loaderVersions", { loader: loader, mc: mc }).then(function (all) {
+        pick.textContent = "";
+        all.forEach(function (v, i) { var o = el("option", "", v + (i ? "" : " (" + t("newest") + ")")); o.value = v; pick.appendChild(o); });
+        make.disabled = !all.length;
+      }, function () { failed(function () { show(); }); });
+      if (loader !== "fabric" && loader !== "quilt") main.appendChild(el("p", "note", t("installer", { l: label })));
+    }
+    own.type = "checkbox"; own.checked = loader !== "optifine";
+    text.appendChild(el("b", "", t("own"))); text.appendChild(el("small", "", t("ownSub")));
+    line.appendChild(text); line.appendChild(own); box.appendChild(line); box.style.marginTop = "16px";
+    if (loader !== "optifine") main.appendChild(box);
+    make.onclick = function () {
+      make.disabled = true; make.textContent = t("creating");
+      app("createProfile", { loader: loader, mc: mc, version: pick ? pick.value : "", name: name.value.trim() || label + " " + mc, own: own.checked }).then(function () {
+        steps.length = 1; show(); Host().refresh();
+      }, function (e) { make.disabled = false; make.textContent = t("create"); Host().toast(e.message); });
+    };
+    bar.appendChild(make); main.appendChild(bar);
+  }
+
+  // ---------------- one profile ----------------
+  function edit(key) {
+    title("");
+    app("profile", { key: key }).then(function (p) {
+      main.querySelector("h1").textContent = p.name;
+      var play = el("button", "btn main", t("play")), save = el("button", "btn", t("save")), bar = el("div", "btns");
+      play.onclick = function () { store().then(function () { return app("play"); }); };
+      save.onclick = function () { store().then(function () { Host().toast(t("saved")); window.back(); }); };
+      bar.appendChild(save); bar.appendChild(play); main.appendChild(bar);
+
+      var name = el("input"), pic = el("div", "icons"), img = icon(p.icon), change = el("button", "btn", t("pickIcon")), reset = el("button", "btn", t("resetIcon")), args = el("textarea");
+      name.type = "text"; name.maxLength = 60; name.value = p.name; field(t("name"), name);
+      change.onclick = function () { store().then(function () { return app("pickIcon", { key: key }); }).then(function (r) { if (r && r.icon) { img.src = r.icon; Host().refresh(); } }); };
+      reset.onclick = function () { app("saveProfile", { key: key, icon: "" }).then(function (r) { img.src = r.icon || "icon/grass"; Host().refresh(); }); };
+      pic.appendChild(img); pic.appendChild(change); pic.appendChild(reset); field(t("icon"), pic);
+      var version = field(t("version"), choice(p.versions.map(function (v) { return [v, v === "latest-release" ? t("latest") : v === "latest-snapshot" ? t("snapshot") : v]; }), p.version));
+      var renderer = field(t("renderer"), choice([["", t("auto")]].concat(p.renderers), p.renderer));
+      var java = field(t("java"), choice([["", t("auto")]].concat(p.runtimes), p.java));
+      var controls = field(t("controls"), choice([["", t("standard")]].concat(p.layouts.map(function (l) { return [l, l.replace(/\.json$/, "")]; })), p.controls));
+      args.rows = 2; args.value = p.args || ""; args.autocapitalize = "off"; args.spellcheck = false; field(t("args"), args, t("argsHint"));
+      function store() {
+        return app("saveProfile", { key: key, name: name.value.trim() || p.name, version: version.value, renderer: renderer.value, java: java.value, controls: controls.value, args: args.value.trim() })
+          .then(function () { Host().refresh(); });
+      }
+      var more = el("div", "card");
+      more.style.marginTop = "22px";
+      row(more, t("folder"), p.folder, t("open"), function () { app("openFolder", { profile: key, type: "game" }); });
+      row(more, t("dup"), "", null, function () { app("copyProfile", { key: key }).then(function () { window.back(); Host().refresh(); }); });
+      row(more, t("del"), "", null, function () {
+        Host().ask({ title: t("delTitle", { n: p.name }), text: t("delText"), yes: t("delYes"), red: true }).then(function (yes) {
+          if (yes) app("deleteProfile", { key: key }).then(function () { window.back(); Host().refresh(); });
+        });
+      }, "danger");
+      main.appendChild(more);
+    });
+  }
+  screen(list);
+})();
+</script>
+</body>
+</html>

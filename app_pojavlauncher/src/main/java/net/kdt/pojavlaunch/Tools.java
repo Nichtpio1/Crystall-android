@@ -516,8 +516,7 @@ public final class Tools {
                 File mixinPropertiesConfigFile = new File(getGameDir(), "config/" + modName + "-mixins.properties");
                 // Write mixin configs to somewhat help stability. We don't want more people complaining.
                 String[] propertiesToAdd = {
-                        "mixin.features.buffer_builder.intrinsics=false",
-                        "mixin.features.chunk_rendering=false"
+                        "mixin.features.buffer_builder.intrinsics=false"
                 };
                 List<String> mixinPropertiesConfigStrings = null;
                 try {

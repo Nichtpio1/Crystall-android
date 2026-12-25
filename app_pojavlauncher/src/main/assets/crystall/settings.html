@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>Settings</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="events.css">
+<style>
+  .slide { display: block; padding: 10px 16px 6px; }
+  .slide .line { display: flex; justify-content: space-between; gap: 12px; }
+  .slide .line b { font-weight: 500; }
+  .slide .line span { color: var(--label2); white-space: nowrap; }
+  .slide small { color: var(--label2); font-size: 13px; display: block; }
+  .row select { width: auto; max-width: 52%; min-height: 38px; background: none; text-align: right; color: var(--label2); padding: 0; direction: rtl; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+(function () {
+  "use strict";
+  var CHEV = '<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var main = document.getElementById("main"), wanted = "", busy = false;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function words(x) { return x == null ? "" : typeof x === "string" ? x : window.say(x); }
+  function text(s) {
+    var e = el("span", "t");
+    e.appendChild(el("b", "", words(s.name)));
+    if (s.sub) e.appendChild(el("small", "", words(s.sub)));
+    return e;
+  }
+  function set(s, value) {
+    s.value = value; busy = true;
+    return app("setPref", { key: s.key, value: value }).then(function () { busy = false; if (s.look) window.top.CrystallHost.refresh(); });
+  }
+  function draw(all) {
+    main.textContent = "";
+    main.appendChild(el("h1", "", window.say({ en: "Settings", de: "Einstellungen" })));
+    all.forEach(function (group) {
+      var h = el("h2", "", words(group.name)), card = el("div", "card");
+      h.id = group.id;
+      main.appendChild(h); main.appendChild(card);
+      group.items.forEach(function (s) {
+        var r, i;
+        if (s.kind === "switch") {
+          r = el("label", "row"); i = el("input", "switch"); i.type = "checkbox"; i.checked = !!s.value;
+          i.onchange = function () { set(s, i.checked); };
+          r.appendChild(text(s)); r.appendChild(i);
+        } else if (s.kind === "range") {
+          r = el("label", "row slide"); i = el("input"); i.type = "range"; i.min = s.min; i.max = s.max; i.step = s.step || 1; i.value = s.value;
+          var line = el("div", "line"), v = el("span");
+          var move = function () { v.textContent = i.value + (s.unit || ""); i.style.setProperty("--at", (i.value - s.min) / (s.max - s.min) * 100 + "%"); };
+          i.oninput = move; i.onchange = function () { set(s, +i.value); }; move();
+          line.appendChild(el("b", "", words(s.name))); line.appendChild(v);
+          r.appendChild(line); if (s.sub) r.appendChild(el("small", "", words(s.sub))); r.appendChild(i);
+        } else if (s.kind === "choice") {
+          r = el("label", "row"); i = el("select");
+          s.options.forEach(function (o) { var e = el("option", "", words(o[1])); e.value = o[0]; i.appendChild(e); });
+          i.value = s.value; i.onchange = function () { set(s, i.value); };
+          r.appendChild(text(s)); r.appendChild(i);
+        } else if (s.kind === "text") {
+          r = el("label", "row slide"); i = el("input"); i.type = "text"; i.value = s.value || ""; i.autocapitalize = "off"; i.spellcheck = false;
+          i.onchange = function () { set(s, i.value.trim()); };
+          r.appendChild(text(s)); i.style.margin = "8px 0 6px"; r.appendChild(i);
+        } else {
+          r = el("button", "row"); r.appendChild(text(s));
+          if (s.value) r.appendChild(el("span", "v", s.value));
+          r.insertAdjacentHTML("beforeend", CHEV);
+          r.onclick = function () { app(s.action, s.more || {}); };
+        }
+        card.appendChild(r);
+      });
+      if (group.note) main.appendChild(el("p", "note", words(group.note)));
+    });
+    if (wanted) window.show(wanted);
+  }
+  window.refresh = function () { if (!busy) app("prefs").then(function (all) { var y = scrollY; draw(all); if (!wanted) scrollTo(0, y); wanted = ""; }); };
+  window.show = function (id) { wanted = id; var h = document.getElementById(id); if (h) h.scrollIntoView(); };
+  window.refresh();
+})();
+</script>
+</body>
+</html>

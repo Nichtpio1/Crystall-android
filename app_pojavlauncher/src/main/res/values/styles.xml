@@ -13,6 +13,9 @@
 
     </style>
 
+    <!-- For Crystall's pages: light and dark follow the device -->
+    <style name="CrystallWeb" parent="@style/Theme.AppCompat.DayNight.NoActionBar" />
+
     <style name="LauncherFragment_Divider">
         <item name="android:layout_width">@dimen/padding_tiny</item>
         <item name="android:layout_height">0dp</item>

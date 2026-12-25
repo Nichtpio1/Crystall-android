@@ -1,0 +1,368 @@
+// The frame around Crystall's pages: the bar, the questions and lists that pop up, the progress of downloads, and the way
+// from the pages to the app (CrystallNative, see CrystallBridge.java) and back.
+(function () {
+  "use strict";
+  var TEXT = {
+    en: { home: "Home", mods: "Mods", profiles: "Profiles", settings: "Settings", cancel: "Cancel", ok: "OK", close: "Close", accounts: "Accounts",
+      addAccount: "Sign in with Microsoft", accountNote: "Crystall needs a Minecraft: Java Edition account that you own.", remove: "Remove", removeAccount: "Remove {n} from Crystall?",
+      microsoft: "Microsoft account", demo: "Demo account", expired: "Sign in again", background: "Background", bgPick: "Photo, GIF or video…", bgNone: "Default", aurora: "Aurora", nebula: "Nebula", silk: "Silk",
+      overworld: "Overworld", winter: "Winter night", shots: "Screenshots", share: "Share", del: "Delete", delShot: "Delete this screenshot?", updateNone: "Crystall is up to date.", updateNew: "Crystall {v} is out",
+      updateGet: "Download", updateFail: "Could not look for updates. Is the device online?", choose: "Change profile", wait: "Something is still being downloaded or installed.",
+      bestTitle: "Best settings", bestUse: "Use these", bestText: "Crystall sets these for this device:\n\nResolution: {r} %\nMemory for Minecraft: {m} MB\nRender distance in “{p}”: {d} chunks\n\nYou can change all of it again later.",
+      bestDone: "Settings changed", working: "Working…" },
+    de: { home: "Start", mods: "Mods", profiles: "Profile", settings: "Einstellungen", cancel: "Abbrechen", ok: "OK", close: "Schließen", accounts: "Konten",
+      addAccount: "Mit Microsoft anmelden", accountNote: "Crystall braucht ein Konto, dem Minecraft: Java Edition gehört.", remove: "Entfernen", removeAccount: "{n} aus Crystall entfernen?",
+      microsoft: "Microsoft-Konto", demo: "Demo-Konto", expired: "Neu anmelden", background: "Hintergrund", bgPick: "Foto, GIF oder Video…", bgNone: "Standard", aurora: "Polarlicht", nebula: "Nebel", silk: "Seide",
+      overworld: "Oberwelt", winter: "Winternacht", shots: "Screenshots", share: "Teilen", del: "Löschen", delShot: "Diesen Screenshot löschen?", updateNone: "Crystall ist aktuell.", updateNew: "Crystall {v} ist da",
+      updateGet: "Herunterladen", updateFail: "Konnte nicht nach Updates suchen. Ist das Gerät online?", choose: "Profil wechseln", wait: "Es wird noch etwas heruntergeladen oder installiert.",
+      bestTitle: "Beste Einstellungen", bestUse: "Übernehmen", bestText: "Das stellt Crystall für dieses Gerät ein:\n\nAuflösung: {r} %\nSpeicher für Minecraft: {m} MB\nSichtweite in „{p}“: {d} Chunks\n\nDu kannst alles später wieder ändern.",
+      bestDone: "Einstellungen geändert", working: "Moment…" }
+  };
+  var ICONS = {
+    home: '<path d="M4 12 13 4.500 22 12"/><path d="M6.500 10.500V21h13V10.500"/><path d="M11 21v-5.500h4V21"/>',
+    mods: '<path d="M13 3 22 8v10l-9 5-9-5V8z"/><path d="M4 8l9 5 9-5M13 13v10"/>',
+    profiles: '<rect x="4" y="4" width="8" height="8" rx="2"/><rect x="14.500" y="4" width="8" height="8" rx="2"/><rect x="4" y="14.500" width="8" height="8" rx="2"/><rect x="14.500" y="14.500" width="8" height="8" rx="2"/>',
+    settings: '<circle cx="13" cy="13" r="3.200"/><path d="M13 3v2.500M13 20.500V23M3 13h2.500M20.500 13H23M5.900 5.900l1.800 1.800M18.300 18.300l1.800 1.800M5.900 20.100l1.800-1.800M18.300 7.700l1.800-1.800"/>'
+  };
+  var PAGES = { home: "home.html", mods: "browse.html", profiles: "profiles.html", settings: "settings.html" };
+  var CHEVRON = '<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  var frames = {}, current = "", waiting = {}, lastId = 0, home = null, shut = null, toastTimer = 0;
+
+  var Host = window.CrystallHost = { lang: /^de/i.test(navigator.language) ? "de" : "en" };
+  function t(key, map) {
+    var s = (TEXT[Host.lang] || TEXT.en)[key] || TEXT.en[key] || key;
+    return s.replace(/\{(\w)\}/g, function (all, k) { return map && map[k] != null ? map[k] : all; });
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---------------- to the app and back ----------------
+  function native(action, more) {
+    var message = {}, id = ++lastId;
+    for (var k in more || {}) message[k] = more[k];
+    message.action = action;
+    return new Promise(function (ok, no) {
+      waiting[id] = [ok, no];
+      window.CrystallNative.post(id, JSON.stringify(message));
+    });
+  }
+  Host.native = native;
+  Host.reply = function (id, good, value) {
+    var who = waiting[id];
+    delete waiting[id];
+    if (who) who[good ? 0 : 1](good ? value : new Error(value));
+  };
+  // Something changed in the app (a profile, an account, a finished download)
+  var again = 0;
+  Host.refresh = function () {
+    clearTimeout(again);
+    again = setTimeout(function () {
+      native("home").then(function (data) {
+        home = data;
+        var relang = Host.lang !== data.lang;
+        Host.lang = data.lang;
+        if (relang) buildNav();
+        behind(data.background, data.scene);
+        inPage("home", function (w) { if (w.Crystall) w.Crystall.update(data); });
+        inPage("mods", function (w) { look(w, data); if (w.CrystallBrowse && w.CrystallBrowse.refresh) w.CrystallBrowse.refresh(); });
+        ["profiles", "settings"].forEach(function (p) { inPage(p, function (w) { look(w, data); if (w.refresh) w.refresh(); }); });
+      });
+    }, 40);
+  };
+  function inPage(name, work) {
+    var f = frames[name];
+    if (f && f.ready) try { work(f.contentWindow); } catch (e) { console.error(e); }
+  }
+  // Pages other than Home: the look of the event, and see-through over a background
+  function look(w, data) {
+    var list = w.document.documentElement.classList;
+    list.toggle("seethrough", !!data.background);
+    Array.prototype.slice.call(list).forEach(function (c) { if (/^ev(-|$)/.test(c)) list.remove(c); });
+    if (data.event) list.add("ev", "ev-" + data.event);
+  }
+
+  // ---------------- what the pages ask for ----------------
+  var here = {
+    ready: function () { Host.refresh(); },
+    profiles: function () { go("profiles"); },
+    newProfile: function () { go("profiles"); inPage2("profiles", function (w) { w.create(); }); },
+    settings: function () { go("settings"); },
+    java: function () { go("settings"); inPage2("settings", function (w) { w.show("java"); }); },
+    installMod: function () { go("mods"); },
+    installFabric: function () { go("profiles"); inPage2("profiles", function (w) { w.create("fabric"); }); },
+    photo: function (m, from) {
+      return native("photo", { data: m.data }).then(function (ok) { from.worldview.saved(!!ok); }, function () { from.worldview.saved(false); });
+    },
+    switchProfile: chooseProfile,
+    selectProfile: function (m) { return native("selectProfile", { key: m.key }).then(Host.refresh); },
+    account: accounts,
+    background: backgrounds,
+    bestSettings: best,
+    checkUpdate: update,
+    screenshots: function () { shots(); },
+    screenshot: function (m) { shot(m.key || m.name); },
+    worldViewer: function () { over("worldview.html"); },
+    close: function () { closeOver(); }
+  };
+  Host.send = function (message, from) {
+    var f = here[message.action];
+    if (f) return Promise.resolve(f(message, from));
+    return native(message.action, message);
+  };
+  Host.go = go;
+  // A page may still be loading when it is needed
+  function inPage2(name, work) {
+    var tries = 0;
+    (function look() {
+      var f = frames[name];
+      if (f && f.ready) return inPage(name, work);
+      if (tries++ < 100) setTimeout(look, 50);
+    })();
+  }
+
+  // ---------------- pages ----------------
+  function buildNav() {
+    var nav = $("nav");
+    nav.textContent = "";
+    Object.keys(PAGES).forEach(function (name) {
+      var b = el("button", name === current ? "on" : "");
+      b.innerHTML = '<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + "</svg>";
+      b.appendChild(el("span", "", t(name)));
+      b.onclick = function () { go(name); };
+      b.setAttribute("aria-current", name === current ? "page" : "false");
+      nav.appendChild(b);
+    });
+  }
+  function go(name) {
+    if (!frames[name]) {
+      var f = frames[name] = el("iframe");
+      f.title = t(name);
+      f.addEventListener("load", function () {
+        f.ready = true;
+        if (home) inPage(name, function (w) { if (name === "home") w.Crystall.update(home); else look(w, home); });
+      });
+      f.src = PAGES[name];
+      $("pages").appendChild(f);
+    }
+    current = name;
+    for (var n in frames) frames[n].classList.toggle("on", n === name);
+    buildNav();
+  }
+  function over(url) {
+    var f = el("iframe");
+    f.src = url;
+    $("over").textContent = "";
+    $("over").appendChild(f);
+    $("over").hidden = false;
+    native("fullscreen", { on: true });
+  }
+  function closeOver() {
+    $("over").textContent = "";
+    $("over").hidden = true;
+    native("fullscreen", { on: false });
+  }
+  // The back button of the phone; false lets the app go to the background
+  Host.back = function () {
+    if (!$("shade").hidden) { shut(); return true; }
+    if (!$("over").hidden) { closeOver(); return true; }
+    var gone = false;
+    inPage(current, function (w) {
+      if (current === "mods") gone = modsBack(w);
+      else if (w.back) gone = w.back();
+    });
+    if (gone) return true;
+    if (current !== "home") { go("home"); return true; }
+    return false;
+  };
+  function modsBack(w) {
+    var open = ["lightbox", "sheet", "detail"].some(function (id) { var e = w.document.getElementById(id); return e && !e.hidden; });
+    if (open && w.CrystallBrowse) w.CrystallBrowse.pad("b");
+    return !!open;
+  }
+
+  // ---------------- background ----------------
+  var shown = "";
+  function behind(bg, scene) {
+    var key = bg ? bg.kind + "|" + bg.url : "";
+    document.documentElement.classList.toggle("seethrough", !!bg);
+    if (key === shown) return;
+    shown = key;
+    var box = $("behind"), e;
+    box.textContent = "";
+    if (!bg) return;
+    if (bg.kind === "live") { e = el("iframe"); e.src = "wallpaper.html?w=" + encodeURIComponent(bg.url); e.tabIndex = -1; }
+    else if (bg.kind === "video") { e = el("video"); e.muted = e.loop = e.autoplay = e.playsInline = true; e.src = bg.url; }
+    else { e = el("img"); e.alt = ""; e.src = bg.url; }
+    box.appendChild(e);
+  }
+  // The app says when it goes to the background, so nothing keeps drawing there
+  Host.active = function (on) {
+    var e = $("behind").firstChild;
+    if (!e) return;
+    if (e.play) { if (on) e.play(); else e.pause(); }
+    else if (e.contentWindow && e.contentWindow.wallpaper) e.contentWindow.wallpaper[on ? "resume" : "pause"]();
+  };
+
+  // ---------------- sheets ----------------
+  function sheet(title, build) {
+    return new Promise(function (done) {
+      var box = $("sheet");
+      box.textContent = "";
+      box.setAttribute("aria-label", title);
+      box.appendChild(el("h3", "", title));
+      shut = function (value) { $("shade").hidden = true; box.textContent = ""; done(value); };
+      build(box, shut);
+      $("shade").hidden = false;
+      box.scrollTop = 0;
+    });
+  }
+  function buttons(box, list) {
+    var row = el("div", "btns");
+    list.forEach(function (b) { var e = el("button", "btn " + (b[2] || ""), b[0]); e.onclick = b[1]; row.appendChild(e); });
+    box.appendChild(row);
+  }
+  // Asks a question; answers true or false
+  Host.ask = function (o) {
+    return sheet(o.title, function (box, done) {
+      if (o.text) box.appendChild(el("p", "", o.text));
+      var list = [[o.no || (o.yes ? t("cancel") : t("ok")), function () { done(false); }]];
+      if (o.yes) list.push([o.yes, function () { done(true); }, o.red ? "red" : "main"]);
+      buttons(box, list);
+    }).then(Boolean);
+  };
+  // One of a list: [{id, name, sub, icon, on}]; answers the id or undefined
+  Host.pick = function (title, items, note) {
+    return sheet(title, function (box, done) {
+      if (note) box.appendChild(el("p", "", note));
+      var card = el("div", "card");
+      items.forEach(function (i) {
+        var b = el("button", "row"), text = el("span", "t");
+        if (i.icon) { var img = el("img", "pix"); img.src = i.icon; img.alt = ""; b.appendChild(img); }
+        text.appendChild(el("b", "", i.name));
+        if (i.sub) text.appendChild(el("small", "", i.sub));
+        b.appendChild(text);
+        if (i.on) b.appendChild(el("span", "v", "✓"));
+        b.onclick = function () { done(i.id); };
+        card.appendChild(b);
+      });
+      box.appendChild(card);
+    });
+  };
+  Host.toast = function (text) {
+    $("toast").textContent = text;
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $("toast").hidden = true; }, 3200);
+  };
+  $("shade").addEventListener("click", function (e) { if (e.target === this) shut(); });
+
+  function chooseProfile() {
+    if (!home) return;
+    return Host.pick(t("choose"), home.profiles.map(function (p) { return { id: p.key, name: p.name, sub: p.version, icon: p.icon || "icon/grass", on: p.selected }; }))
+      .then(function (key) { if (key) return native("selectProfile", { key: key }).then(Host.refresh); });
+  }
+  function accounts() {
+    return native("accounts").then(function (list) {
+      return sheet(t("accounts"), function (box, done) {
+        var card = el("div", "card");
+        list.forEach(function (a) {
+          var row = el("div", "row"), pick = el("button", "t"), img = el("img", "pix"), x = el("button", "v", t("remove"));
+          img.src = "face?u=" + encodeURIComponent(a.id); img.alt = "";
+          img.onerror = function () { img.onerror = null; img.src = "icon/grass"; };
+          pick.appendChild(el("b", "", a.name + (a.on ? "  ✓" : "")));
+          pick.appendChild(el("small", "", t(a.kind)));
+          pick.onclick = function () { done(); native("selectAccount", { id: a.id }).then(Host.refresh); };
+          x.onclick = function () {
+            Host.ask({ title: t("removeAccount", { n: a.name }), yes: t("remove"), red: true }).then(function (yes) {
+              return yes && native("removeAccount", { id: a.id });
+            }).then(function () { Host.refresh(); accounts(); });
+          };
+          row.appendChild(img); row.appendChild(pick); row.appendChild(x);
+          card.appendChild(row);
+        });
+        if (list.length) box.appendChild(card);
+        else box.appendChild(el("p", "", t("accountNote")));
+        buttons(box, [[t("close"), function () { done(); }], [t("addAccount"), function () { done(); native("signIn"); }, "main"]]);
+      });
+    });
+  }
+  function backgrounds() {
+    return sheet(t("background"), function (box, done) {
+      var walls = el("div", "walls"), now = home && home.background;
+      function add(id, name, view) {
+        var b = el("button", (now ? now.kind === "live" && now.url === id : !id) ? "on" : "");
+        b.appendChild(view);
+        b.appendChild(document.createTextNode(name));
+        b.onclick = function () { done(); native("background", id ? { kind: "live", url: id } : {}).then(Host.refresh); };
+        walls.appendChild(b);
+      }
+      add("", t("bgNone"), el("span"));
+      ["aurora", "nebula", "silk", "overworld", "winter"].forEach(function (id) {
+        var f = el("iframe");
+        f.tabIndex = -1; f.src = "wallpaper.html?icon=1&w=" + id;
+        add(id, t(id), f);
+      });
+      box.appendChild(walls);
+      buttons(box, [[t("close"), function () { done(); }], [t("bgPick"), function () { done(); native("pickBackground"); }, "main"]]);
+    });
+  }
+  function best() {
+    return native("best").then(function (b) {
+      return Host.ask({ title: t("bestTitle"), text: t("bestText", { r: b.resolution, m: b.memory, p: b.profile, d: b.distance }), yes: t("bestUse") });
+    }).then(function (yes) {
+      if (yes) return native("best", { apply: true }).then(function () { Host.toast(t("bestDone")); Host.refresh(); });
+    });
+  }
+  function update() {
+    return native("checkUpdate").then(function (u) {
+      if (!u.newer) return Host.toast(t("updateNone"));
+      return Host.ask({ title: t("updateNew", { v: u.version }), text: u.notes, yes: t("updateGet") }).then(function (yes) { if (yes) native("openURL", { url: u.url }); });
+    }, function () { Host.toast(t("updateFail")); });
+  }
+  function shots() {
+    return native("screenshots").then(function (list) {
+      return sheet(t("shots"), function (box, done) {
+        var grid = el("div", "shots");
+        list.forEach(function (name) {
+          var b = el("button"), img = el("img");
+          img.loading = "lazy"; img.alt = name; img.src = "thumb?name=" + encodeURIComponent(name);
+          b.appendChild(img);
+          b.onclick = function () { done(); shot(name); };
+          grid.appendChild(b);
+        });
+        box.appendChild(grid);
+        buttons(box, [[t("close"), function () { done(); }]]);
+      });
+    });
+  }
+  function shot(name) {
+    return sheet(t("shots"), function (box, done) {
+      var img = el("img");
+      img.style.cssText = "width:100%;border-radius:12px;display:block";
+      img.src = "shot?name=" + encodeURIComponent(name); img.alt = name;
+      box.appendChild(img);
+      buttons(box, [[t("close"), function () { done(); }], [t("del"), function () {
+        Host.ask({ title: t("delShot"), text: name, yes: t("del"), red: true }).then(function (yes) { if (yes) native("deleteShot", { name: name }).then(Host.refresh); });
+      }, "red"], [t("share"), function () { native("shareShot", { name: name }); }, "main"]]);
+    });
+  }
+
+  // ---------------- downloads and installations ----------------
+  Host.busy = function () { Host.toast(t("wait")); };
+  Host.progress = function (job, received, expected) { inPage("mods", function (w) { w.CrystallBrowse.progress(job, received, expected); }); };
+  Host.tasks = function (list) {
+    var box = $("task");
+    box.hidden = !list.length;
+    if (!list.length) return;
+    box.firstChild.textContent = list[0].text || t("working");
+    box.lastChild.style.setProperty("--at", Math.max(0, Math.min(100, list[0].at)) + "%");
+  };
+
+  go(/^#(\w+)/.test(location.hash) && PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "home");
+  Host.refresh();
+})();

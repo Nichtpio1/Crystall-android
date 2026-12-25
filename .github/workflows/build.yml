@@ -42,7 +42,10 @@ jobs:
         run: |
           set -o pipefail
           bash scripts/languagelist_updater.sh
-          if ! gradle :app_pojavlauncher:assembleRelease 2>&1 | tee build.log; then
+          build() { gradle :app_pojavlauncher:assembleRelease 2>&1 | tee build.log; }
+          # A server that is busy for a moment is no reason to fail
+          again() { grep -qE "status code (429|5[0-9][0-9])|Read timed out|Connection reset" build.log && sleep 60 && build; }
+          if ! build && ! again; then
             set +e +o pipefail
             grep -E "error:|\.java:[0-9]+: |undefined reference|fatal error" build.log | head -30 > why.txt
             sed -n '/^FAILURE/,/^\* Try/p' build.log | grep -v '^$' | head -30 >> why.txt

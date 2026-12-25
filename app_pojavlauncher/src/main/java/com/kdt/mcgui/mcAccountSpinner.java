@@ -38,6 +38,7 @@ import net.kdt.pojavlaunch.authenticator.listener.ErrorListener;
 import net.kdt.pojavlaunch.authenticator.listener.ProgressListener;
 import net.kdt.pojavlaunch.authenticator.microsoft.PresentedException;
 import net.kdt.pojavlaunch.authenticator.microsoft.MicrosoftBackgroundLogin;
+import net.kdt.pojavlaunch.crystall.CrystallFragment;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
@@ -97,13 +98,19 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         // Check if the account being added is not one that is already existing
         // Like login twice on the same mc account...
         for(String mcAccountName : mAccountList){
-            if(mcAccountName.equals(account.username)) return;
+            if(mcAccountName.equals(account.username)) {
+                // The same account with a new ticket
+                if(mSelectecAccount != null && mSelectecAccount.username.equals(account.username)) mSelectecAccount = account;
+                CrystallFragment.refresh();
+                return;
+            }
         }
 
         mSelectecAccount = account;
         invalidate();
         mAccountList.add(account.username);
         reloadAccounts(false, mAccountList.size() -1);
+        CrystallFragment.refresh();
     };
 
     private final ErrorListener mErrorListener = errorMessage -> {
@@ -131,23 +138,6 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         return false;
     };
 
-    /* Triggered when we need to perform mojang login */
-    private final ExtraListener<String[]> mMojangLoginListener = (key, value) -> {
-        if(value[1].isEmpty()){ // Test mode
-            MinecraftAccount account = new MinecraftAccount();
-            account.username = value[0];
-            try {
-                account.save();
-            }catch (IOException e){
-                Log.e("McAccountSpinner", "Failed to save the account : " + e);
-            }
-
-            mDoneListener.onLoginDone(account);
-        }
-        return false;
-    };
-
-
     @SuppressLint("ClickableViewAccessibility")
     private void init(){
         // Set visual properties
@@ -159,7 +149,6 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         reloadAccounts(true, 0);
         setOnItemSelectedListener(this);
 
-        ExtraCore.addExtraListener(ExtraConstants.MOJANG_LOGIN_TODO, mMojangLoginListener);
         ExtraCore.addExtraListener(ExtraConstants.MICROSOFT_LOGIN_TODO, mMicrosoftLoginListener);
     }
 
@@ -188,6 +177,19 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
         float bottom = getHeight() - mLoginBarPaint.getStrokeWidth()/2;
         canvas.drawLine(0, bottom, mLoginBarWidth, bottom, mLoginBarPaint);
+    }
+
+    /** Crystall's page shows the accounts; this view only keeps them */
+    public void selectAccount(String name) {
+        int position = mAccountList.indexOf(name);
+        if(position < 1) return;
+        pickAccount(position);
+        if(mSelectecAccount != null) performLogin(mSelectecAccount);
+    }
+
+    public void removeAccount(String name) {
+        int position = mAccountList.indexOf(name);
+        if(position > 0) removeAccount(position);
     }
 
     public void removeCurrentAccount(){

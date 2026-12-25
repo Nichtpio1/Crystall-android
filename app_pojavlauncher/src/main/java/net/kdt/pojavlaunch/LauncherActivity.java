@@ -10,6 +10,7 @@ import android.Manifest;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.os.Build;
 import android.os.Bundle;
@@ -33,12 +34,12 @@ import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcAccountSpinner;
 
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
+import net.kdt.pojavlaunch.crystall.AppIcon;
+import net.kdt.pojavlaunch.crystall.CrystallFragment;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
-import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
-import net.kdt.pojavlaunch.fragments.SelectAuthFragment;
 import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.modloaders.LWJGL3ifyUtils;
@@ -49,7 +50,6 @@ import net.kdt.pojavlaunch.modloaders.modpacks.api.ModpackInstaller;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.NotificationDownloadListener;
 import net.kdt.pojavlaunch.modloaders.modpacks.imagecache.IconCacheJanitor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
-import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 import net.kdt.pojavlaunch.services.ProgressServiceKeeper;
@@ -72,8 +72,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class LauncherActivity extends BaseActivity {
-    public static final String SETTING_FRAGMENT_TAG = "SETTINGS_FRAGMENT";
-
     public final ActivityResultLauncher<Object> modInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
                 if(data != null) Tools.launchModInstaller(this, data);
@@ -138,8 +136,10 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-            mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
-                    ? R.drawable.ic_menu_settings : R.drawable.ic_menu_home));
+            // Crystall's own screen has its bar and its progress on the page
+            int around = f instanceof CrystallFragment ? View.GONE : View.VISIBLE;
+            findViewById(R.id.top_bar).setVisibility(around);
+            findViewById(R.id.progress_holder).setVisibility(around);
         }
     };
 
@@ -153,22 +153,32 @@ public class LauncherActivity extends BaseActivity {
     private final ExtraListener<Boolean> mSelectAuthMethod = (key, value) -> {
         Fragment fragment = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
         // Allow starting the add account only from the main menu, should it be moved to fragment itself ?
-        if(!(fragment instanceof MainMenuFragment)) return false;
+        if(!(fragment instanceof CrystallFragment)) return false;
 
-        Tools.swapFragment(this, SelectAuthFragment.class, SelectAuthFragment.TAG, null);
+        // Crystall needs an account that owns the game, so there is only this one way
+        Tools.swapFragment(this, MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG, null);
         return false;
     };
 
-    /* Listener for the settings fragment */
-    private final View.OnClickListener mSettingButtonListener = v -> {
-        Fragment fragment = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
-        if(fragment instanceof MainMenuFragment){
-            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
-        } else{
-            // The setting button doubles as a home button now
-            Tools.backToMainMenu(this);
-        }
-    };
+    /* The button above the base's own screens leads back to Crystall */
+    private final View.OnClickListener mSettingButtonListener = v -> Tools.backToMainMenu(this);
+
+    public void selectAccount(String name) { mAccountSpinner.selectAccount(name); }
+    public void removeAccount(String name) { mAccountSpinner.removeAccount(name); }
+
+    /* The page keeps its place when the phone is turned */
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        Tools.updateWindowSize(this);
+        Tools.ignoreNotch(shouldIgnoreNotch(), this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        AppIcon.apply(this);
+    }
 
     private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
         if(ProgressLayout.hasProcesses()){
@@ -299,7 +309,7 @@ public class LauncherActivity extends BaseActivity {
             fragmentManager.beginTransaction()
                     .setReorderingAllowed(true)
                     .addToBackStack("ROOT")
-                    .add(R.id.container_fragment, MainMenuFragment.class, null, "ROOT").commit();
+                    .add(R.id.container_fragment, CrystallFragment.class, null, "ROOT").commit();
         }
 
 
@@ -394,8 +404,10 @@ public class LauncherActivity extends BaseActivity {
         }
 
         // Check if we are at the root then
-        if(getVisibleFragment("ROOT") != null){
-            finish();
+        Fragment root = getVisibleFragment("ROOT");
+        if(root instanceof CrystallFragment){
+            ((CrystallFragment) root).onBack(this::finish);
+            return;
         }
 
         super.onBackPressed();
