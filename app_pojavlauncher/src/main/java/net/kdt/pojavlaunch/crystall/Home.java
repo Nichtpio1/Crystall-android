@@ -63,7 +63,7 @@ final class Home {
                 .put("memory", new JSONObject().put("allocated", LauncherPreferences.PREF_RAM_ALLOCATION).put("total", Crystall.memoryMb(context)))
                 .put("java", new JSONObject().put("name", now.javaDir != null && now.javaDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)
                         ? now.javaDir.substring(Tools.LAUNCHERPROFILES_RTPREFIX.length()) : Crystall.say("Automatic", "Automatisch")))
-                .put("can", new JSONArray().put("pc"))
+                .put("can", new JSONArray().put("pc").put("benchmark"))
                 .put("counts", new JSONObject().put("versions", versions).put("profiles", all.size()))
                 .put("build", BuildConfig.VERSION_NAME);
         JSONObject latest = Crystall.latest(), background = background(), account = account(context);

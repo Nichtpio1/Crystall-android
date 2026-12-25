@@ -490,6 +490,8 @@ public final class Tools {
         }
         javaArgList.add("-Djava.library.path="+javaLibraryPath);
 
+        String benchmark = net.kdt.pojavlaunch.crystall.Benchmark.prepareLaunch(activity, gamedir);
+        if (benchmark != null) javaArgList.add(benchmark);
         javaArgList.addAll(Arrays.asList(getMinecraftJVMArgs(versionId, gamedir)));
         javaArgList.add("-cp"); javaArgList.add(launchClasspath);
 

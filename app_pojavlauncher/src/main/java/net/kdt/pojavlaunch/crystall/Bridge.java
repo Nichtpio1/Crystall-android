@@ -154,6 +154,13 @@ final class Bridge {
                 Tools.runOnUiThread(mFragment::pickBackground);
                 return true;
 
+            // ---------------- the benchmark ----------------
+            case "benchState": return Benchmark.state(context);
+            case "benchStart":
+                Benchmark.plan(context, m.optJSONArray("tests"), m.optInt("length", 1));
+                Tools.runOnUiThread(() -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+                return true;
+
             // ---------------- the PC ----------------
             case "pcLink": return PcLink.get(context).page();
             case "pcOn":

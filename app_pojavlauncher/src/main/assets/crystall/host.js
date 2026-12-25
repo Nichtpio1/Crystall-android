@@ -4,6 +4,7 @@
   "use strict";
   var TEXT = {
     en: { home: "Home", mods: "Mods", profiles: "Profiles", settings: "Settings", cancel: "Cancel", ok: "OK", close: "Close", accounts: "Accounts",
+      bench: "Benchmark", benchNote: "Flies through a world of its own and measures how fast your settings and shader packs are. Afterwards your settings are back, or you take the ones you like best.", benchSettings: "Settings to try", benchPacks: "Shader packs", benchPlain: "{n} chunks, no clouds or shadows", benchFancy: "{n} chunks, everything on", benchLength: "How long each one is measured", benchShort: "Short", benchNormal: "Normal", benchLong: "Long", benchStart: "Start", benchTakes: "Takes about {n} minutes once the game is open. Your own settings are always measured first.", benchLast: "Last result, {d}", benchFps: "{a} / {b} FPS", benchFpsNote: "FPS on average, and in the slowest moments.", benchHot: "The device got hot, which makes it slower. Let it cool down for a fair comparison.", benchClosed: "Game closed here", benchPrepare: "Preparing the world",
       pc: "My PC", pcNote: "See worlds, screenshots and mods in Crystall for Windows or Mac and copy them. Both have to be in the same Wi-Fi, and Crystall has to be open here.", pcOn: "Let my PC find this device", pcDay: "Pairings end after a day", pcAt: "Not found? Type this in on the PC", pcSeen: "Last here: {d}", pcGone: "Remove", pcBlock: "Block", pcFree: "Unblock", pcBlocked: "Blocked", pcAsk: "What should happen with “{n}”?", pcNone: "No PC is paired yet. Choose this device on the PC and type its six digits here.", pcGet: "Get Crystall for Windows",
       addAccount: "Sign in with Microsoft", accountNote: "Crystall needs a Minecraft: Java Edition account that you own.", remove: "Remove", removeAccount: "Remove {n} from Crystall?",
       microsoft: "Microsoft account", demo: "Demo account", expired: "Sign in again", background: "Background", bgPick: "Photo, GIF or video…", bgNone: "Default", aurora: "Aurora", nebula: "Nebula", silk: "Silk",
@@ -12,6 +13,7 @@
       bestTitle: "Best settings", bestUse: "Use these", bestText: "Crystall sets these for this device:\n\nResolution: {r} %\nMemory for Minecraft: {m} MB\nRender distance in “{p}”: {d} chunks\n\nYou can change all of it again later.",
       bestDone: "Settings changed", working: "Working…" },
     de: { home: "Start", mods: "Mods", profiles: "Profile", settings: "Einstellungen", cancel: "Abbrechen", ok: "OK", close: "Schließen", accounts: "Konten",
+      bench: "Benchmark", benchNote: "Fliegt durch eine eigene Welt und misst, wie schnell deine Einstellungen und Shader sind. Danach sind deine Einstellungen zurück, oder du nimmst die, die dir am besten gefallen.", benchSettings: "Einstellungen", benchPacks: "Shader", benchPlain: "{n} Chunks, ohne Wolken und Schatten", benchFancy: "{n} Chunks, alles an", benchLength: "So lange wird jeweils gemessen", benchShort: "Kurz", benchNormal: "Normal", benchLong: "Lang", benchStart: "Starten", benchTakes: "Dauert etwa {n} Minuten, sobald das Spiel offen ist. Deine eigenen Einstellungen werden immer zuerst gemessen.", benchLast: "Letztes Ergebnis, {d}", benchFps: "{a} / {b} FPS", benchFpsNote: "FPS im Durchschnitt und in den langsamsten Momenten.", benchHot: "Das Gerät wurde heiß und dadurch langsamer. Lass es für einen fairen Vergleich abkühlen.", benchClosed: "Hier ging das Spiel zu", benchPrepare: "Die Welt wird vorbereitet",
       pc: "Mein PC", pcNote: "Welten, Screenshots und Mods in Crystall für Windows oder Mac ansehen und kopieren. Beide müssen im selben WLAN sein, und Crystall muss hier offen sein.", pcOn: "Mein PC darf dieses Gerät finden", pcDay: "Kopplungen enden nach einem Tag", pcAt: "Nicht gefunden? Tippe das am PC ein", pcSeen: "Zuletzt hier: {d}", pcGone: "Entfernen", pcBlock: "Blockieren", pcFree: "Freigeben", pcBlocked: "Blockiert", pcAsk: "Was soll mit „{n}“ passieren?", pcNone: "Noch kein PC gekoppelt. Wähle dieses Gerät am PC aus und tippe seine sechs Ziffern hier ein.", pcGet: "Crystall für Windows holen",
       addAccount: "Mit Microsoft anmelden", accountNote: "Crystall braucht ein Konto, dem Minecraft: Java Edition gehört.", remove: "Entfernen", removeAccount: "{n} aus Crystall entfernen?",
       microsoft: "Microsoft-Konto", demo: "Demo-Konto", expired: "Neu anmelden", background: "Hintergrund", bgPick: "Foto, GIF oder Video…", bgNone: "Standard", aurora: "Polarlicht", nebula: "Nebel", silk: "Seide",
@@ -110,6 +112,7 @@
     screenshot: function (m) { shot(m.key || m.name); },
     worldViewer: function () { over("worldview.html"); },
     pc: function () { pc(); },
+    benchmark: function () { benchmark(); },
     close: function () { closeOver(); }
   };
   Host.send = function (message, from) {
@@ -332,6 +335,72 @@
           box.appendChild(all);
         } else if (now.on) box.appendChild(el("p", "", t("pcNone")));
         buttons(box, [[t("close"), function () { done(); }], [t("pcGet"), function () { done(); native("openURL", { url: "https://nichtpio1.github.io/crystall-ios/" }); }, now.pcs.length ? "" : "main"]]);
+      });
+    });
+  }
+  function benchmark() {
+    return native("benchState").then(function (s) {
+      return sheet(t("bench"), function (box, done) {
+        var length = 1, chosen = {}, packs = 0, note = el("p", "", "");
+        function takes() {
+          var n = 1 + Object.keys(chosen).filter(function (id) { return chosen[id]; }).length;
+          note.textContent = t("benchTakes", { n: Math.ceil((70 + n * ([12, 20, 40][length] + 12)) / 60) });
+        }
+        function part(title) { var card = el("div", "card"); box.appendChild(el("h4", "", title)); box.appendChild(card); return card; }
+        function tick(card, one, sub, on, pack) {
+          var row = el("label", "row"), text = el("span", "t"), i = el("input", "switch");
+          text.appendChild(el("b", "", one.name));
+          if (sub) text.appendChild(el("small", "", sub));
+          i.type = "checkbox"; i.checked = on; chosen[one.id] = on; if (pack && on) packs++;
+          i.onchange = function () {
+            if (pack && i.checked && packs >= 8) { i.checked = false; return; }
+            if (pack) packs += i.checked ? 1 : -1;
+            chosen[one.id] = i.checked; takes();
+          };
+          row.appendChild(text); row.appendChild(i); card.appendChild(row);
+        }
+        box.appendChild(el("p", "", t("benchNote")));
+        var r = s.report, hot = false;
+        if (r && (r.results.length || r.running)) {
+          var last = part(t("benchLast", { d: new Date(r.date).toLocaleString(Host.lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }));
+          r.results.forEach(function (one) {
+            var row = el("div", "row"), text = el("span", "t"), v = el("b", "", t("benchFps", { a: Math.round(one.fps), b: Math.round(one.low) }));
+            v.style.color = one.fps >= 50 ? "#30a46c" : one.fps >= 30 ? "#d9822b" : "#e5484d";
+            text.appendChild(el("b", "", one.name + (r.taken === one.id ? "  ✓" : "")));
+            hot = hot || one.heat >= 2;
+            row.appendChild(text); row.appendChild(v); last.appendChild(row);
+          });
+          if (r.running) {
+            var row = el("div", "row"), text = el("span", "t"), known = s.settings.concat(s.packs).filter(function (one) { return one.id === r.running; })[0];
+            text.appendChild(el("b", "", known ? known.name : r.running === "prepare" ? t("benchPrepare") : r.running.replace(/^pack:/, "")));
+            text.appendChild(el("small", "", t("benchClosed")));
+            row.appendChild(text); last.appendChild(row);
+          }
+          box.appendChild(el("p", "", t("benchFpsNote") + (hot ? " " + t("benchHot") : "")));
+        }
+        if (s.problem) {
+          box.appendChild(el("p", "", s.problem));
+          return buttons(box, [[t("close"), function () { done(); }]]);
+        }
+        var card = part(t("benchSettings"));
+        s.settings.forEach(function (one) { tick(card, one, t(one.fancy ? "benchFancy" : "benchPlain", { n: one.view }), true); });
+        if (s.packs.length) {
+          var shaders = part(t("benchPacks"));
+          s.packs.forEach(function (one, i) { tick(shaders, one, "", i < 4, true); });
+        } else box.appendChild(el("p", "", s.packProblem));
+        box.appendChild(el("h4", "", t("benchLength")));
+        var row = el("div", "btns"), all = [];
+        ["benchShort", "benchNormal", "benchLong"].forEach(function (key, i) {
+          var b = el("button", "btn" + (i === length ? " main" : ""), t(key));
+          b.onclick = function () { length = i; all.forEach(function (one, n) { one.className = "btn" + (n === i ? " main" : ""); }); takes(); };
+          all.push(b); row.appendChild(b);
+        });
+        box.appendChild(row);
+        takes(); box.appendChild(note);
+        buttons(box, [[t("close"), function () { done(); }], [t("benchStart"), function () {
+          done();
+          native("benchStart", { length: length, tests: Object.keys(chosen).filter(function (id) { return chosen[id]; }) });
+        }, "main"]]);
       });
     });
   }

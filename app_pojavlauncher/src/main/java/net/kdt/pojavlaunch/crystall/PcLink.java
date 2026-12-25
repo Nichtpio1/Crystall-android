@@ -371,6 +371,18 @@ public final class PcLink implements LinkServer.Home {
     }
 
     @Override
+    public JSONObject benchmark(JSONObject ask) throws IOException, JSONException {
+        try {
+            if (!ask.has("tests")) return Benchmark.state(mContext);
+            Benchmark.plan(mContext, ask.optJSONArray("tests"), ask.optInt("length", 1));
+        } catch (IOException e) {
+            throw new LinkServer.Refused(e.getMessage());
+        }
+        Tools.runOnUiThread(() -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+        return new JSONObject();
+    }
+
+    @Override
     public String play(JSONObject ask) throws IOException, JSONException {
         if (ask.has("game")) return "This game is not on Android.";
         Crystall.select(ask.getString("instance"));

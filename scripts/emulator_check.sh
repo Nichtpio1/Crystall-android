@@ -23,13 +23,14 @@ tab 3; shot 4-profiles
 tab 4; shot 5-settings
 tab 3; tap $((W - 50)) 75; shot 6-new-profile
 tap $((W * 3 / 4)) 155 6; shot 7-fabric
-tap $((W / 2)) 190 6; shot 8-version
+tap $((W / 2)) 253 6; shot 8-version
 adb shell input keyevent 4; sleep 2; shot 9-back
 adb shell cmd uimode night yes; sleep 6; shot 10-dark
 adb logcat -d > log.txt
 grep -E "CrystallPage|Crystall *:" log.txt | cut -c1-300 | tail -40 > page.txt
 grep -A25 "FATAL EXCEPTION\|Fatal signal\|PojavCrashReport" log.txt | cut -c1-240 | head -40 > crash.txt
 if [ -s crash.txt ]; then exit 1; fi
-adb shell pidof $APP >/dev/null || {
+# The pages run in a process of their own, $APP:launcher
+adb shell ps -A -o NAME | grep -q "^$APP" || {
   { echo "The app is not running any more"; adb shell dumpsys activity exit-info $APP | grep -E "reason=|description=|timestamp=" | head -8
     grep -E "$APP" log.txt | grep -E "died|Killing|kill|ANR|lowmemory|Force finishing" | cut -c1-260 | tail -12; } > crash.txt; exit 1; }

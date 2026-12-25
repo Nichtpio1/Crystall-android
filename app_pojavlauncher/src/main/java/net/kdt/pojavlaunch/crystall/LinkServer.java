@@ -40,6 +40,8 @@ final class LinkServer {
         JSONArray games() throws JSONException;
         byte[] icon(String key) throws IOException;
         byte[] log(boolean before) throws IOException;
+        /** Without "tests": what can be measured and what came out last. With: starts it. */
+        JSONObject benchmark(JSONObject ask) throws IOException, JSONException;
         /** What went wrong, or null */
         String play(JSONObject ask) throws IOException, JSONException;
         /** A small copy of a picture, or null */
@@ -319,7 +321,11 @@ final class LinkServer {
                 peer.error("Crystall for Android cannot stream to a PC yet.");
                 return false;
             case "benchmark":
-                peer.error("Crystall for Android has no benchmark yet.");
+                try {
+                    peer.json(mHome.benchmark(ask));
+                } catch (Refused e) {
+                    peer.error(e.getMessage());
+                }
                 return true;
             case "shots": {
                 List<JSONObject> shots = new ArrayList<>();
@@ -462,6 +468,11 @@ final class LinkServer {
         // Until the PC has it all
         peer.patience(10);
         peer.receive();
+    }
+
+    /** Something the PC shall read, while its connection goes on */
+    static final class Refused extends IOException {
+        Refused(String why) { super(why); }
     }
 
     private static final class LostException extends IOException { }
