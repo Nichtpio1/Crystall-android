@@ -225,8 +225,17 @@ EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
     }
 }
 
+// Counted for Crystall's loading screen, which goes away with the first one
+static volatile jint crystall_frames = 0;
+
 EXTERNAL_API void pojavSwapBuffers() {
     br_swap_buffers();
+    crystall_frames++;
+}
+
+EXTERNAL_API JNIEXPORT jint JNICALL
+Java_net_kdt_pojavlaunch_crystall_LoadingView_frames(ABI_COMPAT JNIEnv *env, ABI_COMPAT jclass clazz) {
+    return crystall_frames;
 }
 
 

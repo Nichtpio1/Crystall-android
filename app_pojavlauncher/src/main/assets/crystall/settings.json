@@ -43,6 +43,47 @@
    },
    {
     "kind": "choice",
+    "key": "crystall_loading",
+    "name": {
+     "en": "Loading screen",
+     "de": "Ladebildschirm"
+    },
+    "options": [
+     [
+      "white",
+      {
+       "en": "White",
+       "de": "Weiß"
+      }
+     ],
+     [
+      "ice",
+      {
+       "en": "Ice",
+       "de": "Eis"
+      }
+     ],
+     [
+      "pink",
+      "Pink"
+     ],
+     [
+      "off",
+      {
+       "en": "Show the log",
+       "de": "Log zeigen"
+      }
+     ]
+    ],
+    "default": "white",
+    "sub": {
+     "en": "The crystal that builds itself while the game starts",
+     "de": "Der Kristall, der sich beim Spielstart aufbaut"
+    },
+    "look": true
+   },
+   {
+    "kind": "choice",
     "key": "crystall_icon",
     "name": {
      "en": "App icon",

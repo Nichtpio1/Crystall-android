@@ -244,6 +244,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             setTitle("Minecraft " + minecraftProfile.lastVersionId);
 
+            if("off".equals(LauncherPreferences.DEFAULT_PREF.getString("crystall_loading", "white"))) openLogOutput();
+            else net.kdt.pojavlaunch.crystall.LoadingView.show(this, findViewById(R.id.content_frame),
+                    Tools.isValidString(minecraftProfile.name) ? minecraftProfile.name : "Minecraft", String.valueOf(minecraftProfile.lastVersionId));
+
             // Minecraft 1.13+
 
             String version = getIntent().getStringExtra(INTENT_MINECRAFT_VERSION);
