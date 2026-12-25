@@ -1,0 +1,28 @@
+# Brings the source of Amethyst-Android (LGPL-3.0, https://github.com/AngelAuraMC/Amethyst-Android) at one fixed commit
+# into this repository, submodules included. Ran once to begin Crystall for Android; removed afterwards.
+name: Import base
+on:
+  push: { branches: [main], paths: [.github/workflows/import-base.yml] }
+permissions: { contents: write }
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          BASE=9423d6054115767b56de7ed0b83ed18fc1eba3c2
+          git config user.name Nichtpino1
+          git config user.email 287426836+Nichtpio1@users.noreply.github.com
+          git fetch --depth 1 https://github.com/AngelAuraMC/Amethyst-Android.git $BASE
+          git rm -rq --cached --ignore-unmatch README.md
+          git read-tree --prefix=base/ FETCH_HEAD
+          # everything one level up, without their workflows, upload keys and store texts
+          git ls-files -s base | awk -F'\t' '{sub(/^base\//,"",$2); print $1"\t"$2}' \
+            | grep -vP '\t(\.github/|.*upload\.jks$|GPLAY_PRIVACY_POLICY|PRIVACY_POLICY_ru|dataremoval\.md|crowdin\.yml|README\.md$)' > /tmp/list
+          git rm -rq --cached base
+          git update-index --index-info < /tmp/list
+          git commit -q -m "Base: Amethyst-Android at $BASE (LGPL-3.0)" -m "https://github.com/AngelAuraMC/Amethyst-Android by AngelAuraMC, itself based on PojavLauncher." -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+          git push origin HEAD:main
+          git ls-files | wc -l
