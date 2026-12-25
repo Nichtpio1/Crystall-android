@@ -12,8 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+      # 8 for the small helpers the game loads, 21 (the last one) for Gradle itself
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
       - name: Java 8 for the game
         uses: dawidd6/action-download-artifact@v9
         with:
