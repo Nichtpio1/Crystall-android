@@ -63,6 +63,16 @@ jobs:
         with: { name: Crystall-armeabi-v7a, path: out/*-armeabi-v7a.apk, compression-level: 0 }
       - uses: actions/upload-artifact@v4
         with: { name: Crystall-x86_64, path: out/*-x86_64.apk, compression-level: 0 }
+      # The same app that thinks it is old, for the job "update"
+      - name: Build one that has to update itself
+        env:
+          CRYSTALL_KEYSTORE_PASSWORD: ${{ secrets.CRYSTALL_KEYSTORE_PASSWORD }}
+        run: |
+          echo 0.9b1 > crystall.version
+          gradle -q :app_pojavlauncher:assembleRelease
+          mkdir -p old; cp app_pojavlauncher/build/outputs/apk/release/*-x86_64-release.apk old/old-x86_64.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: updater-test, path: old, compression-level: 0, retention-days: 3 }
 
   # Opens the app in an emulator and looks at its pages. It cannot start the game: that needs somebody's own account
   look:
@@ -121,28 +131,21 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG is out already"; exit 0; fi
           gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --prerelease --title "Crystall for Android $TAG" --notes-file "release-notes/$TAG.md"
 
-  # Installs the release before this one, lets it update itself and looks which version is there afterwards
+  # Installs the app that thinks it is old, lets it update itself to the release and looks which version is there afterwards
   update:
     needs: release
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env: { GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/checkout@v4
-      - id: before
-        run: |
-          NOW=$(cat crystall.version)
-          OLD=$(gh release list --limit 20 --json tagName --jq '.[].tagName' | sed 's/^v//' | grep -vx "$NOW" | grep -vx 1.0b1 | sort -V | tail -1)
-          echo "old=$OLD" >> "$GITHUB_OUTPUT"
-          if [ -n "$OLD" ]; then gh release download "v$OLD" --pattern '*-x86_64.apk' --dir old; else echo "::notice::No older version that updates itself"; fi
-      - if: steps.before.outputs.old != ''
-        run: |
+      - uses: actions/download-artifact@v4
+        with: { name: updater-test, path: old }
+      - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - if: steps.before.outputs.old != ''
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
