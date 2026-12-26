@@ -437,10 +437,15 @@
     return native("getUpdate").then(function (url) { if (url) native("openURL", { url: url }); }, function (e) { Host.toast(String(e && e.message || e)); });
   }
   // The game or Crystall ended by itself, or a message about it said "Report": the form is part of Home (report.js)
+  var asking = false;
   Host.crashed = function () {
+    if (asking && !$("shade").hidden) return Promise.resolve();
     return native("crashed").then(function (c) {
-      if (!c) return;
+      if (!c || asking && !$("shade").hidden) return;
+      asking = true;
       return (c.ask ? Host.ask({ title: t(c.kind === "app" ? "crashApp" : "crashGame"), text: t("crashText"), yes: t("report"), no: t("updateLater") }) : Promise.resolve(true)).then(function (yes) {
+        asking = false;
+        native("crashAnswered");
         if (yes) return native("reportInfo", { kind: c.kind }).then(function (info) { go("home"); withHome(function (w) { w.Crystall.report(info); }); });
       });
     });

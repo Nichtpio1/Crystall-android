@@ -108,6 +108,7 @@ final class Bridge {
                 return true;
             case "reportInfo": return Report.info(context, m.optString("kind"));
             case "crashed": return Report.crashed(context);
+            case "crashAnswered": Report.answered(); return true;
             case "openURL": return openUrl(activity, m.getString("url"));
             case "checkUpdate": return Updater.check();
             case "getUpdate": return Updater.now(activity);

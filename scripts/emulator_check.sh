@@ -52,6 +52,15 @@ adb shell am force-stop com.android.settings
 adb logcat -c
 adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 25; shot 11-after-crash
+# Noticing it is not enough: the question has to be on the screen
+asked=no
+for i in 1 2 3; do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > ui.xml
+  grep -q "closed by itself" ui.xml && { asked=yes; break; }
+  sleep 3
+done
+echo "Question after the crash: $asked" >> page.txt
 adb logcat -d | grep -E "It ended by itself|Could not see how it ended" | cut -c1-200 >> page.txt || echo "The crash was not noticed" >> page.txt
 grep -q "VULKAN ok" vulkan.txt || { echo "Crystall Vulkan drew a wrong picture"; cat vulkan.txt; } > crash.txt
+[ $asked = yes ] || { echo "Nobody was asked about the crash"; adb logcat -d | grep -E "CrystallPage|Crystall *:|elaunch|LauncherActivity" | cut -c1-220 | tail -25; } >> crash.txt
 [ ! -s crash.txt ]

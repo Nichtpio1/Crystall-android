@@ -38,6 +38,8 @@ public final class Report {
     public static final String GAME = "game", APP = "app";
     private static final String EXTRA = "crystall_report", SEEN = "crystall_exits_seen";
     private static String sAsked;
+    /** Kept until the player answered: Android may build the screen, and with it the page that asks, a second time. */
+    private static JSONObject sTold;
 
     private Report() {}
 
@@ -59,21 +61,22 @@ public final class Report {
         new Handler(Looper.getMainLooper()).postDelayed(() -> CrystallFragment.call("CrystallHost.crashed()"), 1200);
     }
 
-    /** {kind, ask}: what the page should show now, or null. Each crash is told once. */
+    /** {kind, ask}: what the page should show now, or null. The same again until answered() was called. */
     static synchronized Object crashed(Context context) throws JSONException {
         if (sAsked != null) {
-            String kind = sAsked;
+            sTold = new JSONObject().put("kind", sAsked).put("ask", false);
             sAsked = null;
-            seen(context);
-            return new JSONObject().put("kind", kind).put("ask", false);
         }
-        if (Build.VERSION.SDK_INT < 30) return JSONObject.NULL;
-        String kind = lastExit(context);
-        seen(context);
-        return kind == null ? JSONObject.NULL : new JSONObject().put("kind", kind).put("ask", true);
+        if (sTold == null && Build.VERSION.SDK_INT >= 30) {
+            String kind = lastExit(context);
+            if (kind != null) sTold = new JSONObject().put("kind", kind).put("ask", true);
+        }
+        return sTold == null ? JSONObject.NULL : sTold;
     }
 
-    private static void seen(Context context) {
+    /** The player said yes or no, or the report is open. */
+    static synchronized void answered() {
+        sTold = null;
         LauncherPreferences.DEFAULT_PREF.edit().putLong(SEEN, System.currentTimeMillis()).apply();
     }
 
