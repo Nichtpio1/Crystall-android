@@ -517,4 +517,5 @@
     <string name="use_angle_checkbox">Use ANGLE (might help FPS)</string>
 
     <string name="crystall_report">Report</string>
+    <string name="crystall_sign_in_again">Microsoft has ended your sign-in. That happens after a long time or with a new password. Choose \"Add account\" and sign in once more; your worlds, mods and settings stay as they are.</string>
 </resources>

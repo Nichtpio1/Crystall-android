@@ -425,4 +425,5 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="global_warning">Warnung!</string>
     <string name="controllableFound">Controllable hat derzeit eine zufällige Wahrscheinlichkeit, beim Start abzustürzen. Versuche es entweder erneut und hoffe, dass es startet, oder verwende einen anderen Mod wie Controlify.</string>
     <string name="crystall_report">Melden</string>
+    <string name="crystall_sign_in_again">Microsoft hat deine Anmeldung beendet. Das passiert nach langer Zeit oder mit einem neuen Passwort. Wähle \"Konto hinzufügen\" und melde dich einmal neu an; deine Welten, Mods und Einstellungen bleiben, wie sie sind.</string>
 </resources>
