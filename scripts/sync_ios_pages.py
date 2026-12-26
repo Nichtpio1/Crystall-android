@@ -3,7 +3,7 @@
     python scripts/sync_ios_pages.py <folder of crystall-ios>
 
 Every change below must still find its place in the page, so a page that changed a lot over there is noticed."""
-import json, re, shutil, sys
+import json, re, sys
 from pathlib import Path
 
 ios = Path(sys.argv[1]) / "Natives" / "resources"
@@ -12,7 +12,12 @@ out.mkdir(parents=True, exist_ok=True)
 
 for name in ["browse.html", "browse.js", "events.css", "events.js", "focusring.js", "report.js", "wallpaper.html", "worldview.html", "worldview.js",
              "worldview-worker.js"] + [p.name for p in ios.glob("event-*.png")]:
-    shutil.copyfile(ios / name, out / name)
+    # Checkouts on Windows may differ in line ends only: that is no change
+    plain = lambda file: file.read_bytes().replace(b"\r\n", b"\n") if file.exists() else None
+    if name.endswith(".png"):
+        (out / name).write_bytes((ios / name).read_bytes())
+    elif plain(ios / name) != plain(out / name):
+        (out / name).write_bytes(plain(ios / name))
 
 
 def change(text, *pairs):

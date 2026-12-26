@@ -65,6 +65,7 @@ final class Home {
                         ? now.javaDir.substring(Tools.LAUNCHERPROFILES_RTPREFIX.length()) : Crystall.say("Automatic", "Automatisch")))
                 .put("can", new JSONArray().put("pc").put("benchmark"))
                 .put("counts", new JSONObject().put("versions", versions).put("profiles", all.size()))
+                .put("reports", Report.sent()).put("platform", "android")
                 .put("build", BuildConfig.VERSION_NAME);
         JSONObject latest = Crystall.latest(), background = background(), account = account(context);
         if (latest != null) data.put("latest", latest);

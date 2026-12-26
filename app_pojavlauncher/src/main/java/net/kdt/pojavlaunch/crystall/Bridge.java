@@ -107,6 +107,8 @@ final class Bridge {
                 Tools.runOnUiThread(() -> Tools.shareLog(activity));
                 return true;
             case "reportInfo": return Report.info(context, m.optString("kind"));
+            case "keepReport": Report.keep(m.getInt("id"), m.getString("ticket")); return true;
+            case "dropReport": Report.drop(m.getInt("id")); return true;
             case "crashed": return Report.crashed(context);
             case "crashAnswered": Report.answered(); return true;
             case "openURL": return openUrl(activity, m.getString("url"));

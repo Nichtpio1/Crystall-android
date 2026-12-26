@@ -36,7 +36,7 @@ import java.nio.charset.StandardCharsets;
 public final class Report {
     /** What a report is about: the game, or Crystall itself. */
     public static final String GAME = "game", APP = "app";
-    private static final String EXTRA = "crystall_report", SEEN = "crystall_exits_seen";
+    private static final String EXTRA = "crystall_report", SEEN = "crystall_exits_seen", SENT = "crystall_reports_sent";
     private static String sAsked;
     /** Kept until the player answered: Android may build the screen, and with it the page that asks, a second time. */
     private static JSONObject sTold;
@@ -115,6 +115,27 @@ public final class Report {
             case ApplicationExitInfo.REASON_SIGNALED: return front && exit.getStatus() == 9;
             default: return false;
         }
+    }
+
+    /** The reports this device sent, [[id, ticket], ...]: Home asks what became of them. Only this device knows the tickets. */
+    static synchronized JSONArray sent() {
+        try {
+            return new JSONArray(LauncherPreferences.DEFAULT_PREF.getString(SENT, "[]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    static synchronized void keep(int id, String ticket) {
+        JSONArray all = sent().put(new JSONArray().put(id).put(ticket));
+        while (all.length() > 20) all.remove(0);
+        LauncherPreferences.DEFAULT_PREF.edit().putString(SENT, all.toString()).apply();
+    }
+
+    static synchronized void drop(int id) throws JSONException {
+        JSONArray all = sent(), left = new JSONArray();
+        for (int i = 0; i < all.length(); i++) if (all.getJSONArray(i).getInt(0) != id) left.put(all.getJSONArray(i));
+        LauncherPreferences.DEFAULT_PREF.edit().putString(SENT, left.toString()).apply();
     }
 
     /** What the page puts into the form; it takes private things out of the log and shows it before anything is sent. */
