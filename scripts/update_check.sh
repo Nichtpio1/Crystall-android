@@ -11,6 +11,8 @@ echo "before: $(version)"
 # What the player allows once
 adb shell appops set $APP REQUEST_INSTALL_PACKAGES allow
 adb shell settings put system screen_off_timeout 1800000
+# "Pixel Launcher isn't responding" lay over Crystall's question once
+adb shell settings put global hide_error_dialogs 1
 mkdir -p shots
 D=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
 read -r W H < <(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | tr x ' ')
@@ -22,6 +24,7 @@ for i in $(seq 1 24); do
   sleep 10
   [ "$(version)" = "$WANT" ] && { echo "::notice::Updated itself to $WANT"; exit 0; }
   [ $i -le 8 ] && adb exec-out screencap -p > shots/2$i-update.png
+  adb shell dumpsys window | grep -q 'mCurrentFocus=.*Application Not Responding' && adb shell input keyevent KEYCODE_BACK
   adb shell rm -f /sdcard/w.xml; adb shell uiautomator dump /sdcard/w.xml 2>&1 | head -1
   B=$(adb shell cat /sdcard/w.xml | grep -o '<node[^>]*text="\(Update now\|Update\)"[^>]*' | grep -o 'bounds="[^"]*"' | tail -1 | grep -o '[0-9]*' | tr '\n' ' ')
   read -r X1 Y1 X2 Y2 <<< "$B"
