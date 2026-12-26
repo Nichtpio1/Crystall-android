@@ -175,7 +175,13 @@ public class CrystallFragment extends Fragment {
     }
 
     private void reply(int id, Object value, String error) {
-        run("CrystallHost.reply(" + id + "," + (error == null) + "," + literal(error == null ? value : error) + ")");
+        String script = "CrystallHost.reply(" + id + "," + (error == null) + "," + literal(error == null ? value : error) + ")";
+        Tools.runOnUiThread(() -> {
+            if (mWeb == null) return;
+            // Whoever asks can listen, also while Android still calls the page unfinished. Before, such answers were lost and Home stayed empty
+            mReady = true;
+            mWeb.evaluateJavascript(script, null);
+        });
     }
 
     // ---------------- the screen around the page ----------------
