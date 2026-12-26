@@ -15,6 +15,8 @@ tab() { tap $((W * (2 * $1 - 1) / 8)) $TAB "${2:-3}"; }
 adb shell settings put system screen_off_timeout 1800000
 # The slow emulator likes to say that its own home screen does not answer, on top of everything
 adb shell settings put global hide_error_dialogs 1
+# Google Play Services dies in it now and then, and Android closes other apps with it
+adb shell pm disable-user --user 0 com.google.android.gms >/dev/null 2>&1
 adb install -r -g out/Crystall-*-x86_64.apk || exit 1
 # Crystall Vulkan draws a picture of its own, without the app and the game
 vulkan() {
