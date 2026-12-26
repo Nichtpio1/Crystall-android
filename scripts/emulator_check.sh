@@ -45,3 +45,13 @@ if [ -s crash.txt ]; then exit 1; fi
 adb shell ps -A -o NAME | grep -q "^$APP" || {
   { echo "The app is not running any more"; adb shell dumpsys activity exit-info $APP | grep -E "reason=|description=|timestamp=" | head -8
     grep -E "$APP" log.txt | grep -E "died|Killing|kill|ANR|lowmemory|Force finishing" | cut -c1-260 | tail -12; } > crash.txt; exit 1; }
+# A crash of the app: the next start has to ask whether to report it
+adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+adb shell "kill -11 \$(pidof $APP:launcher)"; sleep 6
+adb shell am force-stop com.android.settings
+adb logcat -c
+adb shell monkey -p $APP -c android.intent.category.LAUNCHER 1 >/dev/null
+sleep 25; shot 11-after-crash
+adb logcat -d | grep -E "It ended by itself|Could not see how it ended" | cut -c1-200 >> page.txt || echo "The crash was not noticed" >> page.txt
+grep -q "VULKAN ok" vulkan.txt || { echo "Crystall Vulkan drew a wrong picture"; cat vulkan.txt; } > crash.txt
+[ ! -s crash.txt ]

@@ -10,7 +10,7 @@ ios = Path(sys.argv[1]) / "Natives" / "resources"
 out = Path(__file__).resolve().parent.parent / "app_pojavlauncher/src/main/assets/crystall"
 out.mkdir(parents=True, exist_ok=True)
 
-for name in ["browse.html", "browse.js", "events.css", "events.js", "focusring.js", "wallpaper.html", "worldview.html", "worldview.js",
+for name in ["browse.html", "browse.js", "events.css", "events.js", "focusring.js", "report.js", "wallpaper.html", "worldview.html", "worldview.js",
              "worldview-worker.js"] + [p.name for p in ios.glob("event-*.png")]:
     shutil.copyfile(ios / name, out / name)
 
@@ -63,7 +63,7 @@ LINES = {
     "en": (["The Auto renderer uses MobileGlues, which fits nearly every phone. If a mod or an old version looks wrong, try another one in the profile.",
             "If the game closes by itself while loading, give it a little less memory in the settings. Android stops apps that use too much.",
             "A render distance of 6 to 8 chunks keeps the game smooth on most phones.",
-            "“Send logs” shares the log of your last game. Add it when you report a crash.",
+            "Something crashes or freezes? “Report” sends it to us with the log. When a version runs well, tell others there too.",
             "“Mods & more” finds mods, shaders, resource packs and worlds on Modrinth and CurseForge and installs what they need with them.",
             "A Bluetooth or USB mouse, keyboard or game controller works in the game.",
             "Each profile can have its own game folder, so mods for different versions don't get mixed up.",
@@ -77,7 +77,7 @@ LINES = {
     "de": (["Der automatische Renderer nimmt MobileGlues, das passt zu fast jedem Handy. Sieht eine Mod oder alte Version falsch aus, probier im Profil einen anderen.",
             "Schließt sich das Spiel beim Laden von selbst, gib ihm in den Einstellungen etwas weniger Speicher. Android beendet Apps, die zu viel brauchen.",
             "Mit einer Sichtweite von 6 bis 8 Chunks läuft das Spiel auf den meisten Handys flüssig.",
-            "„Logs senden“ teilt das Log deines letzten Spiels. Häng es an, wenn du einen Absturz meldest.",
+            "Etwas stürzt ab oder friert ein? „Melden“ schickt es uns mit dem Log. Läuft eine Version gut, sag es dort auch den anderen.",
             "„Mods & mehr“ findet Mods, Shader, Ressourcenpakete und Welten auf Modrinth und CurseForge und installiert gleich mit, was sie brauchen.",
             "Maus, Tastatur und Controller funktionieren im Spiel, über Bluetooth oder USB.",
             "Jedes Profil kann einen eigenen Spielordner haben. So kommen Mods für verschiedene Versionen nicht durcheinander.",

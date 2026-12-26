@@ -106,6 +106,8 @@ final class Bridge {
                     throw new Crystall.Problem("There is no log yet. Start the game once.", "Es gibt noch keinen Log. Starte das Spiel einmal.");
                 Tools.runOnUiThread(() -> Tools.shareLog(activity));
                 return true;
+            case "reportInfo": return Report.info(context, m.optString("kind"));
+            case "crashed": return Report.crashed(context);
             case "openURL": return openUrl(activity, m.getString("url"));
             case "checkUpdate": return Updater.check();
             case "getUpdate": return Updater.now(activity);

@@ -37,6 +37,7 @@ import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
 import net.kdt.pojavlaunch.crystall.AppIcon;
 import net.kdt.pojavlaunch.crystall.CrystallFragment;
 import net.kdt.pojavlaunch.crystall.PcLink;
+import net.kdt.pojavlaunch.crystall.Report;
 import net.kdt.pojavlaunch.crystall.Updater;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
@@ -382,6 +383,7 @@ public class LauncherActivity extends BaseActivity {
         super.onStart();
         PcLink.open(this);
         Updater.open(this);
+        Report.front(this);
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
     }
 

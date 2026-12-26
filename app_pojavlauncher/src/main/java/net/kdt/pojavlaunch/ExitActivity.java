@@ -12,6 +12,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import net.kdt.pojavlaunch.crystall.Report;
+
 @Keep
 public class ExitActivity extends AppCompatActivity {
 
@@ -31,7 +33,9 @@ public class ExitActivity extends AppCompatActivity {
 
         new AlertDialog.Builder(this)
                 .setMessage(getString(message,code))
-                .setPositiveButton(R.string.main_share_logs, (dialog, which) -> shareLog(this))
+                .setPositiveButton(R.string.crystall_report, (dialog, which) -> Report.open(this, Report.GAME))
+                .setNeutralButton(R.string.main_share_logs, (dialog, which) -> shareLog(this))
+                .setNegativeButton(android.R.string.cancel, null)
                 .setOnDismissListener(dialog -> ExitActivity.this.finish())
                 .show();
     }

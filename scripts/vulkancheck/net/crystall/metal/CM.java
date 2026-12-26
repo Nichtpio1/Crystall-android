@@ -53,7 +53,7 @@ public final class CM {
         String vs = "#version 330\nlayout(std140) uniform Tint { vec4 tint; };\nout vec4 c;\nvoid main() {\n"
             + "    vec2 q = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);\n    c = tint;\n    gl_Position = vec4(q - 1.0, 0.0, 1.0);\n}\n";
         String fs = "#version 330\nin vec4 c;\nout vec4 color;\nvoid main() { color = c; }\n";
-        long pipeline = newPipeline("check", vs, fs, new int[] {3, 0, 0, 0, 7, 0, -1, 0, 0}, 0, 0, new String[0], new int[0], new String[0], new int[0],
+        long pipeline = newPipeline("check", vs, fs, new int[] {3, 0, 0, 0, 7, 0, 0, 0, 0}, 0, 0, new String[0], new int[0], new String[0], new int[0],
             new int[] {15, 0, 1, 0, 1, 0}, new int[0]);
         long picture = newTexture(70, 64, 64, 1, 1, 8 | 4 | 2 | 1, "picture"), view = newView(picture, 0, 1);
         long tint = newBuffer(256, 1 | 2 | 128), out = newBuffer(64 * 64 * 4, 1 | 8);

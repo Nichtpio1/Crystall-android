@@ -3,7 +3,8 @@
 (function () {
   "use strict";
   var TEXT = {
-    en: { home: "Home", mods: "Mods", profiles: "Profiles", settings: "Settings", cancel: "Cancel", ok: "OK", close: "Close", accounts: "Accounts",
+    en: { report: "Report", crashGame: "Minecraft closed by itself", crashApp: "Crystall closed by itself", crashText: "Would you like to report it? You can look at the log before it is sent. It helps to fix it.",
+      home: "Home", mods: "Mods", profiles: "Profiles", settings: "Settings", cancel: "Cancel", ok: "OK", close: "Close", accounts: "Accounts",
       bench: "Benchmark", benchNote: "Flies through a world of its own and measures how fast your settings and shader packs are. Afterwards your settings are back, or you take the ones you like best.", benchSettings: "Settings to try", benchPacks: "Shader packs", benchPlain: "{n} chunks, no clouds or shadows", benchFancy: "{n} chunks, everything on", benchLength: "How long each one is measured", benchShort: "Short", benchNormal: "Normal", benchLong: "Long", benchStart: "Start", benchTakes: "Takes about {n} minutes once the game is open. Your own settings are always measured first.", benchLast: "Last result, {d}", benchFps: "{a} / {b} FPS", benchFpsNote: "FPS on average, and in the slowest moments.", benchHot: "The device got hot, which makes it slower. Let it cool down for a fair comparison.", benchClosed: "Game closed here", benchPrepare: "Preparing the world",
       pc: "My PC", pcNote: "See worlds, screenshots and mods in Crystall for Windows or Mac and copy them. Both have to be in the same Wi-Fi, and Crystall has to be open here.", pcOn: "Let my PC find this device", pcDay: "Pairings end after a day", pcAt: "Not found? Type this in on the PC", pcSeen: "Last here: {d}", pcGone: "Remove", pcBlock: "Block", pcFree: "Unblock", pcBlocked: "Blocked", pcAsk: "What should happen with “{n}”?", pcNone: "No PC is paired yet. Choose this device on the PC and type its six digits here.", pcGet: "Get Crystall for Windows",
       addAccount: "Sign in with Microsoft", accountNote: "Crystall needs a Minecraft: Java Edition account that you own.", remove: "Remove", removeAccount: "Remove {n} from Crystall?",
@@ -12,7 +13,8 @@
       updateGet: "Update now", updateLater: "Later", updateReady: "It is loaded already. Crystall closes for the installation; open it again afterwards.", updateFail: "Could not look for updates. Is the device online?", choose: "Change profile", wait: "Something is still being downloaded or installed.",
       bestTitle: "Best settings", bestUse: "Use these", bestText: "Crystall sets these for this device:\n\nResolution: {r} %\nMemory for Minecraft: {m} MB\nRender distance in “{p}”: {d} chunks\n\nYou can change all of it again later.",
       bestDone: "Settings changed", working: "Working…" },
-    de: { home: "Start", mods: "Mods", profiles: "Profile", settings: "Einstellungen", cancel: "Abbrechen", ok: "OK", close: "Schließen", accounts: "Konten",
+    de: { report: "Melden", crashGame: "Minecraft hat sich von selbst geschlossen", crashApp: "Crystall hat sich von selbst geschlossen", crashText: "Möchtest du es melden? Du kannst das Log ansehen, bevor es gesendet wird. Es hilft, den Fehler zu beheben.",
+      home: "Start", mods: "Mods", profiles: "Profile", settings: "Einstellungen", cancel: "Abbrechen", ok: "OK", close: "Schließen", accounts: "Konten",
       bench: "Benchmark", benchNote: "Fliegt durch eine eigene Welt und misst, wie schnell deine Einstellungen und Shader sind. Danach sind deine Einstellungen zurück, oder du nimmst die, die dir am besten gefallen.", benchSettings: "Einstellungen", benchPacks: "Shader", benchPlain: "{n} Chunks, ohne Wolken und Schatten", benchFancy: "{n} Chunks, alles an", benchLength: "So lange wird jeweils gemessen", benchShort: "Kurz", benchNormal: "Normal", benchLong: "Lang", benchStart: "Starten", benchTakes: "Dauert etwa {n} Minuten, sobald das Spiel offen ist. Deine eigenen Einstellungen werden immer zuerst gemessen.", benchLast: "Letztes Ergebnis, {d}", benchFps: "{a} / {b} FPS", benchFpsNote: "FPS im Durchschnitt und in den langsamsten Momenten.", benchHot: "Das Gerät wurde heiß und dadurch langsamer. Lass es für einen fairen Vergleich abkühlen.", benchClosed: "Hier ging das Spiel zu", benchPrepare: "Die Welt wird vorbereitet",
       pc: "Mein PC", pcNote: "Welten, Screenshots und Mods in Crystall für Windows oder Mac ansehen und kopieren. Beide müssen im selben WLAN sein, und Crystall muss hier offen sein.", pcOn: "Mein PC darf dieses Gerät finden", pcDay: "Kopplungen enden nach einem Tag", pcAt: "Nicht gefunden? Tippe das am PC ein", pcSeen: "Zuletzt hier: {d}", pcGone: "Entfernen", pcBlock: "Blockieren", pcFree: "Freigeben", pcBlocked: "Blockiert", pcAsk: "Was soll mit „{n}“ passieren?", pcNone: "Noch kein PC gekoppelt. Wähle dieses Gerät am PC aus und tippe seine sechs Ziffern hier ein.", pcGet: "Crystall für Windows holen",
       addAccount: "Mit Microsoft anmelden", accountNote: "Crystall braucht ein Konto, dem Minecraft: Java Edition gehört.", remove: "Entfernen", removeAccount: "{n} aus Crystall entfernen?",
@@ -434,6 +436,19 @@
   function getUpdate() {
     return native("getUpdate").then(function (url) { if (url) native("openURL", { url: url }); }, function (e) { Host.toast(String(e && e.message || e)); });
   }
+  // The game or Crystall ended by itself, or a message about it said "Report": the form is part of Home (report.js)
+  Host.crashed = function () {
+    return native("crashed").then(function (c) {
+      if (!c) return;
+      return (c.ask ? Host.ask({ title: t(c.kind === "app" ? "crashApp" : "crashGame"), text: t("crashText"), yes: t("report"), no: t("updateLater") }) : Promise.resolve(true)).then(function (yes) {
+        if (yes) return native("reportInfo", { kind: c.kind }).then(function (info) { go("home"); withHome(function (w) { w.Crystall.report(info); }); });
+      });
+    });
+  };
+  function withHome(work) {
+    if (home && frames.home && frames.home.ready) inPage("home", work);
+    else setTimeout(function () { withHome(work); }, 200);
+  }
   // Crystall found a newer version by itself
   Host.updateOut = function (u) {
     if (!$("shade").hidden || !$("over").hidden) return;
@@ -486,4 +501,5 @@
 
   go(/^#(\w+)/.test(location.hash) && PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "home");
   Host.refresh();
+  Host.crashed();
 })();

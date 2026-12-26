@@ -46,7 +46,7 @@
       wrongLoader: "{k} mod(s) in {p} are for another mod loader and do not work: {l}", swap: "Get the {l} versions",
       swapping: "Getting the right versions… {i} of {k}", swapped: "{k} mod(s) replaced.", swapLeft: "Not replaced: {l}",
       vanillaMods: "{p} has no mod loader. Mods need a Fabric, Quilt, Forge or NeoForge profile.",
-      shaderHint: "Shader packs need Iris (Fabric), Oculus (Forge) or the renderer Crystall Vulkan in the profile.", findIris: "Find Iris",
+      shaderHint: "Shader packs need Iris (Fabric) or Oculus (Forge) in the profile.", findIris: "Find Iris",
       datapackInfo: "Data packs are added to one of the profile’s worlds.",
       worldInfo: "Worlds are saved in the profile’s saves folder.",
       modpackInfo: "A modpack gets its own new profile. Fabric and Quilt modpacks are supported.",
@@ -89,7 +89,7 @@
       wrongLoader: "{k} Mod(s) in {p} sind für einen anderen Mod-Loader und laufen nicht: {l}", swap: "{l}-Versionen holen",
       swapping: "Die richtigen Versionen werden geholt… {i} von {k}", swapped: "{k} Mod(s) ersetzt.", swapLeft: "Nicht ersetzt: {l}",
       vanillaMods: "{p} hat keinen Mod-Loader. Mods brauchen ein Fabric-, Quilt-, Forge- oder NeoForge-Profil.",
-      shaderHint: "Shader brauchen Iris (Fabric), Oculus (Forge) oder den Renderer Crystall Vulkan im Profil.", findIris: "Iris suchen",
+      shaderHint: "Shader brauchen Iris (Fabric) oder Oculus (Forge) im Profil.", findIris: "Iris suchen",
       datapackInfo: "Datenpakete kommen in eine der Welten des Profils.",
       worldInfo: "Welten landen im saves-Ordner des Profils.",
       modpackInfo: "Ein Modpack bekommt ein eigenes neues Profil. Fabric- und Quilt-Modpacks werden unterstützt.",
@@ -780,7 +780,7 @@
     if (S.type === "mod" && prof && !info.loader) box.appendChild(notice(t("vanillaMods", { p: prof.name }), "warn"));
     if (S.type === "shader") {
       var mods = S.files.mods || [];
-      var hasIris = mods.some(function (f) { return /^(iris|oculus|crystall-vulkan|crystall-metal)/i.test(f); });
+      var hasIris = mods.some(function (f) { return /^(iris|oculus)/i.test(f); });
       if (!hasIris) box.appendChild(notice(t("shaderHint"), "info", info.loader === "fabric" || info.loader === "quilt" ? t("findIris") : null, function () {
         S.query = "iris"; $("q").value = "iris"; setType("mod");
       }));
