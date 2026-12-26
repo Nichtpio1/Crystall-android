@@ -22,10 +22,11 @@ Crystall is a Minecraft: Java Edition launcher for Android phones and tablets: t
 | Touch controls, controller, mouse, keyboard, gyro | in, from Amethyst-Android |
 | Crystall's Home, mod browser, profiles and settings | in |
 | World Viewer, looks for the events, live wallpapers, app icons, loading screen | in |
-| Crystall for Windows and Mac: worlds, screenshots, mods, starting a version | in |
+| Crystall for Windows, Mac and Linux: worlds, screenshots, mods, starting a version | in |
 | Streaming to and from a PC, playing from another device | planned |
 | Benchmark (Fabric, 1.21.6 to 1.21.11) | in |
 | Updates itself: loads new versions in the Wi-Fi; from Android 12 on without a tap | in |
+| Reports after a crash, with the log | in; Crystall asks at the next start from Android 11 on. [What others reported](https://nichtpio1.github.io/crystall-ios/reports.html) |
 | Crystall Metal | on Android it is **Crystall Vulkan** (beta): draws Minecraft 1.21.6 to 1.21.11 with Fabric without OpenGL and plays shader packs without Iris. Everything else uses MobileGlues, Zink and others |
 | Minecraft Legends and Dungeons | not planned yet: they need a whole Windows engine for Android |
 
