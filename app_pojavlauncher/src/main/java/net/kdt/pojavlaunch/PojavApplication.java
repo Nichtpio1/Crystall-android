@@ -93,7 +93,9 @@ public class PojavApplication extends Application {
 
 	@Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(LocaleUtils.setLocale(base));
+        // Without the wrapper around it: Android itself needs its own kind of context here and ends the app
+        // at the first answer for a <receiver> otherwise ("cannot be cast to ContextImpl")
+        super.attachBaseContext(LocaleUtils.setLocale(base).getBaseContext());
     }
 
     @Override

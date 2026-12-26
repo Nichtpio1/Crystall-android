@@ -66,6 +66,12 @@ done
 echo "Question after the crash: $asked" >> page.txt
 tap $((W * 3 / 4)) $((H - 71)) 6; shot 12-report
 adb logcat -d | grep -E "It ended by itself|Could not see how it ended" | cut -c1-200 >> page.txt || echo "The crash was not noticed" >> page.txt
+# Android's answer about an update has to arrive: 1 is "it did not work"
+adb logcat -c
+adb shell "am broadcast -n '$APP/net.kdt.pojavlaunch.crystall.Updater\$Receiver' --ei android.content.pm.extra.STATUS 1" | tail -1
+sleep 5; adb logcat -d > answer.txt
+grep -q "Crystall.*Update: 1 " answer.txt && echo "Android's answer about an update arrives" >> page.txt
 grep -q "VULKAN ok" vulkan.txt || { echo "Crystall Vulkan drew a wrong picture"; cat vulkan.txt; } > crash.txt
 [ $asked = yes ] || { echo "Nobody was asked about the crash"; adb logcat -d | grep -E "CrystallPage|Crystall *:|elaunch|LauncherActivity" | cut -c1-220 | tail -25; } >> crash.txt
+grep -q "Crystall.*Update: 1 " answer.txt || { echo "Android's answer about an update did not arrive"; grep -A25 "FATAL EXCEPTION\|PojavCrashReport" answer.txt | cut -c1-240 | head -30; } >> crash.txt
 [ ! -s crash.txt ]

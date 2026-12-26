@@ -83,6 +83,8 @@ jobs:
           CRYSTALL_KEYSTORE_PASSWORD: ${{ secrets.CRYSTALL_KEYSTORE_PASSWORD }}
         run: |
           echo 0.9b1 > crystall.version
+          # Without this Android always asks the player, as it does on many devices: the way that is easier to break
+          sed -i '/UPDATE_PACKAGES_WITHOUT_USER_ACTION/d' app_pojavlauncher/src/main/AndroidManifest.xml
           gradle -q :app_pojavlauncher:assembleRelease
           mkdir -p old; cp app_pojavlauncher/build/outputs/apk/release/*-x86_64-release.apk old/old-x86_64.apk
       - uses: actions/upload-artifact@v4
@@ -155,8 +157,8 @@ jobs:
 
   # Installs the app that thinks it is old, lets it update itself to the release and looks which version is there afterwards
   update:
-    needs: release
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [build, release]
+    if: "!cancelled() && github.event_name != 'pull_request' && (needs.release.result == 'success' || (needs.build.result == 'success' && startsWith(github.ref, 'refs/heads/test-update')))"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
