@@ -13,6 +13,8 @@ W=$((W * 160 / D)); H=$((H * 160 / D))
 TAB=$((H - 24 - 32))
 tab() { tap $((W * (2 * $1 - 1) / 8)) $TAB "${2:-3}"; }
 adb shell settings put system screen_off_timeout 1800000
+# The slow emulator likes to say that its own home screen does not answer, on top of everything
+adb shell settings put global hide_error_dialogs 1
 adb install -r -g out/Crystall-*-x86_64.apk || exit 1
 # Crystall Vulkan draws a picture of its own, without the app and the game
 vulkan() {
@@ -60,6 +62,7 @@ for i in 1 2 3; do
   sleep 3
 done
 echo "Question after the crash: $asked" >> page.txt
+tap $((W * 3 / 4)) $((H - 71)) 6; shot 12-report
 adb logcat -d | grep -E "It ended by itself|Could not see how it ended" | cut -c1-200 >> page.txt || echo "The crash was not noticed" >> page.txt
 grep -q "VULKAN ok" vulkan.txt || { echo "Crystall Vulkan drew a wrong picture"; cat vulkan.txt; } > crash.txt
 [ $asked = yes ] || { echo "Nobody was asked about the crash"; adb logcat -d | grep -E "CrystallPage|Crystall *:|elaunch|LauncherActivity" | cut -c1-220 | tail -25; } >> crash.txt
