@@ -9,6 +9,7 @@
 #include <dlfcn.h>
 #include <jni.h>
 #include <stdlib.h>
+#include <string.h>
 #include <pthread.h>
 
 DECL_DLSYM(SDL_InitSubSystem)
@@ -376,6 +377,78 @@ custom_SDL_CloseGamepad_Func(SDL_Gamepad *gamepad)
             gamepad,
             g_active_sdl_device_count
     );
+}
+
+/*
+ * Android has one window. Minecraft 26.3 and newer want up to three: a hidden one for the OpenGL context, a hidden one to
+ * try whether a second works, and the real one. They all get the same window here, which only goes when the last of them does.
+ */
+static pthread_mutex_t g_window_mutex = PTHREAD_MUTEX_INITIALIZER;
+static SDL_Window *g_window = NULL;
+static int g_window_users = 0;
+typedef SDL_Window *(*create_window_t)(const char *, int, int, SDL_WindowFlags);
+typedef void (*destroy_window_t)(SDL_Window *);
+static create_window_t real_create_window = NULL;
+static destroy_window_t real_destroy_window = NULL;
+
+static SDL_Window *shared_create_window(const char *title, int w, int h, SDL_WindowFlags flags)
+{
+    SDL_Window *window;
+
+    pthread_mutex_lock(&g_window_mutex);
+    if (g_window != NULL && (flags & SDL_WINDOW_OPENGL)) {
+        window = g_window;
+        g_window_users++;
+        LOGI("Crystall: window %d shares the one Android has", g_window_users);
+    } else {
+        // The hidden one becomes the real one later, so it has to be able to show things and take keys from the start
+        if ((flags & SDL_WINDOW_OPENGL) && (flags & SDL_WINDOW_HIDDEN))
+            flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        window = real_create_window(title, w, h, flags);
+        if (window != NULL && (flags & SDL_WINDOW_OPENGL)) {
+            g_window = window;
+            g_window_users = 1;
+        }
+    }
+    pthread_mutex_unlock(&g_window_mutex);
+    return window;
+}
+
+static void shared_destroy_window(SDL_Window *window)
+{
+    int last = 1;
+
+    pthread_mutex_lock(&g_window_mutex);
+    if (window != NULL && window == g_window) {
+        last = --g_window_users <= 0;
+        if (last)
+            g_window = NULL;
+    }
+    pthread_mutex_unlock(&g_window_mutex);
+    if (last)
+        real_destroy_window(window);
+}
+
+// LWJGL asks dlsym for its functions, so this is where it gets ours (see custom_dlsym)
+void *sdl_window_function(const char *symbol, void *real)
+{
+    Dl_info info;
+    int create;
+
+    if (symbol == NULL || real == NULL)
+        return real;
+    create = strcmp(symbol, "SDL_CreateWindow") == 0;
+    if (!create && strcmp(symbol, "SDL_DestroyWindow") != 0)
+        return real;
+    // SDL2 has functions of the same name that take other things
+    if (dladdr(real, &info) == 0 || info.dli_fname == NULL || strstr(info.dli_fname, "libSDL3") == NULL)
+        return real;
+    if (create) {
+        real_create_window = (create_window_t) real;
+        return (void *) shared_create_window;
+    }
+    real_destroy_window = (destroy_window_t) real;
+    return (void *) shared_destroy_window;
 }
 
 void create_sdl_hooks(bytehook_hook_all_t bytehook_hook_all_p) {
